@@ -43,7 +43,7 @@
   --chart-3: 210 78% 42%;
   --chart-4: 280 65% 45%;
   --chart-5: 45 93% 47%;
-  --font-sans: Open Sans, sans-serif;
+  --font-sans: Inter, sans-serif;
   --font-serif: Georgia, serif;
   --font-mono: Menlo, monospace;
   --radius: .5rem;
@@ -93,35 +93,35 @@
   --opaque-button-border-intensity: 9;
   --elevate-1: rgba(255,255,255, .04);
   --elevate-2: rgba(255,255,255, .09);
-  --background: 210 25% 8%;
+  --background: 210 62% 8%;
   --foreground: 0 0% 95%;
-  --border: 210 20% 16%;
-  --card: 210 24% 10%;
+  --border: 218 44% 20%;
+  --card: 218 44% 16%;
   --card-foreground: 0 0% 95%;
-  --card-border: 210 22% 13%;
-  --sidebar: 210 23% 12%;
+  --card-border: 218 44% 18%;
+  --sidebar: 218 44% 14%;
   --sidebar-foreground: 0 0% 95%;
-  --sidebar-border: 210 21% 15%;
-  --sidebar-primary: 192 91% 45%;
+  --sidebar-border: 218 44% 17%;
+  --sidebar-primary: 185 100% 35%;
   --sidebar-primary-foreground: 0 0% 98%;
-  --sidebar-accent: 210 22% 16%;
+  --sidebar-accent: 218 44% 18%;
   --sidebar-accent-foreground: 0 0% 95%;
-  --sidebar-ring: 192 91% 45%;
-  --popover: 210 22% 14%;
+  --sidebar-ring: 185 100% 35%;
+  --popover: 218 44% 14%;
   --popover-foreground: 0 0% 95%;
-  --popover-border: 210 20% 17%;
-  --primary: 192 91% 45%;
+  --popover-border: 218 44% 17%;
+  --primary: 349 89% 60%;
   --primary-foreground: 0 0% 98%;
-  --secondary: 210 20% 18%;
-  --secondary-foreground: 0 0% 95%;
-  --muted: 210 18% 16%;
+  --secondary: 185 100% 35%;
+  --secondary-foreground: 0 0% 98%;
+  --muted: 218 30% 20%;
   --muted-foreground: 0 0% 65%;
-  --accent: 210 16% 17%;
+  --accent: 212 75% 22%;
   --accent-foreground: 0 0% 95%;
-  --destructive: 349 89% 47%;
+  --destructive: 349 89% 60%;
   --destructive-foreground: 0 0% 98%;
-  --input: 210 18% 35%;
-  --ring: 192 91% 45%;
+  --input: 218 30% 25%;
+  --ring: 185 100% 35%;
   --chart-1: 192 91% 55%;
   --chart-2: 349 89% 60%;
   --chart-3: 210 78% 58%;
@@ -171,7 +171,7 @@
   }
 
   body {
-    @apply font-sans antialiased bg-background text-foreground;
+    @apply font-sans antialiased bg-background text-foreground dark;
   }
 }
 
