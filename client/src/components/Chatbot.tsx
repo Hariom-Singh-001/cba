@@ -11,18 +11,38 @@ export default function Chatbot() {
   ]);
   const [input, setInput] = useState('');
 
-  const handleSend = () => {
+  const handleSend = async () => {
     if (!input.trim()) return;
     
     setMessages([...messages, { text: input, isUser: true }]);
+    const currentInput = input;
     setInput('');
     
-    setTimeout(() => {
+    try {
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ message: currentInput }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to fetch response');
+      }
+
+      const data = await response.json();
       setMessages((prev) => [
         ...prev,
-        { text: 'Thank you for your message. Our team will assist you shortly!', isUser: false },
+        { text: data.text, isUser: false },
       ]);
-    }, 1000);
+    } catch (error) {
+      console.error('Chat error:', error);
+      setMessages((prev) => [
+        ...prev,
+        { text: "I'm sorry, I'm having trouble connecting right now. Please try again later.", isUser: false },
+      ]);
+    }
   };
 
   return (

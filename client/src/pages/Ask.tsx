@@ -21,32 +21,41 @@ export default function Ask() {
     }
   }, [messages]);
 
-  const handleSend = () => {
+  const handleSend = async () => {
     if (!input.trim()) return;
     
     const userMessage = { text: input, isUser: true, timestamp: new Date() };
     setMessages(prev => [...prev, userMessage]);
+    const currentInput = input;
     setInput('');
     
-    // Mock response logic
-    setTimeout(() => {
-      let responseText = "I'm processing your request. Our team will get back to you soon!";
-      
-      const lowerInput = input.toLowerCase();
-      if (lowerInput.includes('blood') || lowerInput.includes('donate')) {
-        responseText = "To donate blood, you can visit our 'Donate Blood' page. We have several centers across the city. Would you like me to help you find the nearest one?";
-      } else if (lowerInput.includes('equipment') || lowerInput.includes('medical')) {
-        responseText = "You can request or donate medical equipment through our 'Medical Equipment' section. We facilitate the sharing of wheelchairs, oxygen concentrators, and more.";
-      } else if (lowerInput.includes('fund') || lowerInput.includes('money') || lowerInput.includes('raise')) {
-        responseText = "Our 'Raise Funds' feature allows you to start a campaign for medical expenses. You'll need to provide some documentation to get started.";
+    try {
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ message: currentInput }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to fetch response');
       }
 
+      const data = await response.json();
       setMessages(prev => [...prev, { 
-        text: responseText, 
+        text: data.text, 
         isUser: false,
         timestamp: new Date()
       }]);
-    }, 1000);
+    } catch (error) {
+      console.error('Chat error:', error);
+      setMessages(prev => [...prev, { 
+        text: "I'm sorry, I'm having trouble connecting right now. Please try again later.", 
+        isUser: false,
+        timestamp: new Date()
+      }]);
+    }
   };
 
   return (

@@ -3,8 +3,19 @@ import { createServer, type Server } from "http";
 import * as storage from "./storage";
 import { compare } from "bcrypt";
 import { RegisterUser, LoginUser, BloodDonation, CampaignInput, EquipmentRequestInput, StoryInput } from "./types";
+import { GoogleGenerativeAI } from "@google/generative-ai";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  if (!process.env.GEMINI_API_KEY) {
+    console.warn("GEMINI_API_KEY is missing. Chat functionality will be limited.");
+  }
+
+  const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
+  const availableModels = [
+     "gemini-2.5-flash",
+     "gemini-2.5-pro",
+     "gemini-3-flash"
+   ];
 
   // --- 1. USER AUTHENTICATION ---
   
@@ -102,6 +113,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(201).json(story);
     } catch (error) {
       res.status(500).json({ message: "Failed to post story" });
+    }
+  });
+
+  // --- 6. CHATBOT ---
+
+  app.post("/api/chat", async (req: Request, res: Response) => {
+    try {
+      const { message } = req.body;
+      if (!message) {
+        return res.status(400).json({ message: "Message is required" });
+      }
+
+      const prompt = `You are CBA Assistant, a helpful AI for a platform called CBA (Community Blood & Assistance). 
+      The platform helps with blood donation, medical equipment sharing, and fundraising for medical expenses.
+      Answer the following user query about these topics: ${message}`;
+
+      let lastError: any;
+      for (const modelName of availableModels) {
+        try {
+          console.log(`Attempting Gemini API call with model: ${modelName}`);
+          const model = genAI.getGenerativeModel({ model: modelName });
+          const result = await model.generateContent(prompt);
+          const response = await result.response;
+          const text = response.text();
+          console.log(`Successfully received response from model: ${modelName}`);
+          return res.json({ text });
+        } catch (error: any) {
+          console.error(`Gemini API error with model ${modelName}:`);
+          console.error(`- Message: ${error.message}`);
+          console.error(`- Status: ${error.status || error.statusCode || 'Unknown'}`);
+          console.error(`- Full Error Object:`, JSON.stringify(error, null, 2));
+          lastError = error;
+          continue;
+        }
+      }
+
+      throw lastError;
+    } catch (error: any) {
+      console.error("Gemini API error (all models failed):", error);
+      res.status(500).json({ 
+        message: "Failed to get AI response",
+        errorDetails: error.message 
+      });
     }
   });
 
