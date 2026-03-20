@@ -8,6 +8,8 @@ interface AuthContextType {
   login: (credentials: any) => Promise<void>;
   register: (data: any) => Promise<void>;
   logout: () => void;
+  isLoginOpen: boolean;
+  setIsLoginOpen: (open: boolean) => void;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -15,6 +17,7 @@ const AuthContext = createContext<AuthContextType | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true); // New: Track if we are checking session
+  const [isLoginOpen, setIsLoginOpen] = useState(false);
   const { toast } = useToast();
 
   // --- NEW: CHECK SESSION ON LOAD ---
@@ -50,6 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const userData = await res.json();
     setUser(userData);
+    setIsLoginOpen(false); // Close modal on success
   };
 
   const register = async (data: any) => {
@@ -66,6 +70,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const userData = await res.json();
     setUser(userData);
+    setIsLoginOpen(false); // Close modal on success
   };
 
   const logout = async () => {
@@ -75,7 +80,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, isLoading, login, register, logout, isLoginOpen, setIsLoginOpen }}>
       {children}
     </AuthContext.Provider>
   );

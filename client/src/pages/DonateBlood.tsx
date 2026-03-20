@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -6,16 +6,26 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
-import Navbar from '@/components/Navbar';
 import Chatbot from '@/components/Chatbot';
-import LoginModal from '@/components/LoginModal';
 import { Droplet } from 'lucide-react';
 import ParticleBackground from '@/components/ParticleBackground';
+import { useAuth } from '@/context/AuthContext';
+
+// 1. Defined the interface to prevent "type never" errors
+interface BloodFormData {
+  name: string;
+  age: string;
+  phone: string;
+  city: string;
+  bloodGroup: string;
+  abhaId: string;
+}
 
 export default function DonateBlood() {
-  const [isLoginOpen, setIsLoginOpen] = useState(false);
-  const [user, setUser] = useState<any>(null);
-  const [formData, setFormData] = useState({ 
+  const { user } = useAuth();
+
+  // 2. Explicitly typed the state with the interface
+  const [formData, setFormData] = useState<BloodFormData>({ 
     name: '', 
     age: '', 
     phone: '', 
@@ -23,14 +33,11 @@ export default function DonateBlood() {
     bloodGroup: '',
     abhaId: ''
   });
+
   const [agreed, setAgreed] = useState(false);
   const [recentDonations, setRecentDonations] = useState<any[]>([]);
 
-  React.useEffect(() => {
-    const stored = localStorage.getItem("cba_user");
-    if (stored) {
-      setUser(JSON.parse(stored));
-    }
+  useEffect(() => {
     fetchDonations();
   }, []);
 
@@ -48,12 +55,22 @@ export default function DonateBlood() {
 
   const bloodTypes = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 
+  // 3. Fixed handleChange with key assertion
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    setFormData(prev => ({ 
+      ...prev, 
+      [name as keyof BloodFormData]: value 
+    }));
   };
 
+  // 4. Fixed handleSelectChange to manually update the bloodGroup field
+  // This prevents the "name does not exist on never" runtime crash
   const handleSelectChange = (value: string) => {
-    setFormData({ ...formData, bloodGroup: value });
+    setFormData(prev => ({ 
+      ...prev, 
+      bloodGroup: value 
+    }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -61,12 +78,18 @@ export default function DonateBlood() {
     if (!agreed) { alert("Please agree to the terms."); return; }
 
     try {
+      const ageInt = parseInt(formData.age);
+      if (isNaN(ageInt)) {
+        alert("Please enter a valid age.");
+        return;
+      }
+
       const response = await fetch('/api/donate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ 
           ...formData, 
-          age: parseInt(formData.age),
+          age: ageInt,
           userId: user?.id 
         }),
       });
@@ -82,7 +105,7 @@ export default function DonateBlood() {
           abhaId: ''
         });
         setAgreed(false);
-        fetchDonations(); // Refresh list
+        fetchDonations(); 
       } else {
         const errorData = await response.json();
         alert(`Failed to submit request: ${errorData.message || 'Unknown error'}`);
@@ -96,7 +119,6 @@ export default function DonateBlood() {
   return (
     <div className="min-h-screen text-white">
       <ParticleBackground />
-      <Navbar onLoginClick={() => setIsLoginOpen(true)} user={null} onLogout={() => {}} />
       
       <main className="relative z-10 pt-24 pb-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
@@ -128,7 +150,11 @@ export default function DonateBlood() {
                           <SelectValue placeholder="Select" />
                         </SelectTrigger>
                         <SelectContent className="bg-[#0a0a0a] border-white/10 text-white">
-                          {bloodTypes.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+                          {bloodTypes.map(t => (
+                            <SelectItem key={t} value={t}>
+                              {t}
+                            </SelectItem>
+                          ))}
                         </SelectContent>
                       </Select>
                     </div>
@@ -205,7 +231,6 @@ export default function DonateBlood() {
         </div>
       </main>
       <Chatbot />
-      <LoginModal isOpen={isLoginOpen} onClose={() => setIsLoginOpen(false)} />
     </div>
   );
 }

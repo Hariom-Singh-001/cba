@@ -1,26 +1,23 @@
 import { useState, useEffect } from "react";
-import Navbar from "@/components/Navbar";
 import { Card } from "@/components/ui/card";
 import { User, Mail, Phone, Droplet, Heart, LogOut, Gift, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLocation } from "wouter";
 import ParticleBackground from '@/components/ParticleBackground';
+import { useAuth } from "@/context/AuthContext";
 
 export default function Profile() {
-  const [user, setUser] = useState<any>(null);
+  const { user, logout } = useAuth();
   const [stats, setStats] = useState({ donationCount: 0, campaignCount: 0 });
   const [, setLocation] = useLocation();
 
   useEffect(() => {
-    const storedUser = localStorage.getItem("cba_user");
-    if (storedUser) {
-      const parsedUser = JSON.parse(storedUser);
-      setUser(parsedUser);
-      fetchStats(parsedUser.id);
-    } else {
+    if (!user) {
       setLocation("/"); 
+    } else {
+      fetchStats(user.id);
     }
-  }, [setLocation]);
+  }, [user, setLocation]);
 
   const fetchStats = async (userId: string) => {
     try {
@@ -35,8 +32,8 @@ export default function Profile() {
   };
 
   const handleLogout = () => {
-    localStorage.removeItem("cba_user");
-    window.location.href = "/";
+    logout();
+    setLocation("/");
   };
 
   if (!user) return null;
@@ -44,8 +41,6 @@ export default function Profile() {
   return (
     <div className="min-h-screen text-white">
       <ParticleBackground />
-      <Navbar onLoginClick={() => {}} user={user} onLogout={handleLogout} />
-      
       <main className="relative z-10 pt-24 pb-16 px-4">
         <div className="max-w-3xl mx-auto">
           <div className="flex items-center gap-6 mb-10 p-6 bg-white/5 border border-white/10 backdrop-blur-xl rounded-3xl shadow-2xl">

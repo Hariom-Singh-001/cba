@@ -16,29 +16,10 @@ interface NavbarProps {
   onLogout: () => void;
 }
 
-export default function Navbar({ onLoginClick, user: propUser, onLogout }: NavbarProps) {
+export default function Navbar({ onLoginClick, user, onLogout }: NavbarProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [location] = useLocation();
   
-  const [user, setUser] = useState<UserData | null>(propUser);
-
-  useEffect(() => {
-    if (propUser) {
-      setUser(propUser);
-    } else {
-      const stored = localStorage.getItem("cba_user");
-      if (stored) {
-        try {
-          setUser(JSON.parse(stored));
-        } catch (e) {
-          setUser(null);
-        }
-      } else {
-        setUser(null);
-      }
-    }
-  }, [propUser]);
-
   const navItems = [
     { path: '/', label: 'Home', icon: Home },
     { path: '/leaderboard', label: 'Leaderboard', icon: Trophy },

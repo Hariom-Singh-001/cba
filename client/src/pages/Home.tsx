@@ -1,17 +1,15 @@
-import { useState } from 'react';
 import { Link } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Droplet, Heart, Stethoscope, TrendingUp, Users, Award, MessageSquare } from 'lucide-react';
-import Navbar from '@/components/Navbar';
 import VideoBackground from '@/components/VideoBackground';
 import AdSlider from '@/components/AdSlider';
 import Chatbot from '@/components/Chatbot';
-import LoginModal from '@/components/LoginModal';
 import ParticleBackground from '@/components/ParticleBackground';
+import { useAuth } from '@/context/AuthContext';
 
 export default function Home() {
-  const [isLoginOpen, setIsLoginOpen] = useState(false);
+  const { setIsLoginOpen } = useAuth();
 
   const features = [
     {
@@ -59,10 +57,8 @@ export default function Home() {
     <div className="min-h-screen text-white">
       <ParticleBackground />
       <VideoBackground />
-      <AdSlider />
-      <Navbar onLoginClick={() => setIsLoginOpen(true)} />
-
-      <main className="relative z-10 pt-16 lg:pl-16">
+      
+      <main className="relative z-10">
         <section className="min-h-screen flex items-center justify-center px-4 sm:px-6 lg:px-8">
           <div className="max-w-7xl mx-auto text-center space-y-8">
             <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold text-white drop-shadow-lg">
@@ -137,9 +133,7 @@ export default function Home() {
           </div>
         </section>
       </main>
-
       <Chatbot />
-      <LoginModal isOpen={isLoginOpen} onClose={() => setIsLoginOpen(false)} />
     </div>
   );
 }

@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Mail, Lock, User, Phone, CheckCircle2 } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast"; 
+import { useAuth } from '@/context/AuthContext';
 
 interface LoginModalProps {
   isOpen: boolean;
@@ -18,6 +19,7 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess }: LoginMod
   const [showSuccess, setShowSuccess] = useState(false); 
   const [newUser, setNewUser] = useState<any>(null);
   const { toast } = useToast();
+  const { login, register } = useAuth();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -26,22 +28,12 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess }: LoginMod
     const password = (form.elements.namedItem('password') as HTMLInputElement).value;
 
     try {
-      const res = await fetch('/api/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password }),
-      });
-
-      if (res.ok) {
-        const data = await res.json();
-        localStorage.setItem("cba_user", JSON.stringify(data.user));
-        window.location.reload(); 
-      } else {
-        toast({ title: "Login Failed", description: "Invalid credentials", variant: "destructive" });
-      }
-    } catch (err) {
+      await login({ username, password });
+      toast({ title: "Welcome back!", description: "Login successful" });
+      if (onLoginSuccess) onLoginSuccess({ username });
+    } catch (err: any) {
       console.error(err);
-      toast({ title: "Error", description: "Something went wrong", variant: "destructive" });
+      toast({ title: "Login Failed", description: err.message, variant: "destructive" });
     }
   };
 
@@ -57,34 +49,18 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess }: LoginMod
     };
 
     try {
-      const res = await fetch('/api/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
-      });
-
-      if (res.ok) {
-        const data = await res.json();
-        setNewUser(data);
-        setShowSuccess(true);
-      } else {
-        const errorData = await res.json();
-        toast({ title: "Registration Failed", description: errorData.message, variant: "destructive" });
-      }
-    } catch (err) {
+      await register(formData);
+      setShowSuccess(true);
+    } catch (err: any) {
       console.error(err);
-      toast({ title: "Error", description: "Could not connect to server", variant: "destructive" });
+      toast({ title: "Registration Failed", description: err.message, variant: "destructive" });
     }
   };
 
   const handleContinue = () => {
-    if (newUser) {
-        localStorage.setItem("cba_user", JSON.stringify(newUser));
-        window.location.reload();
-    } else {
-      setShowSuccess(false);
-      onClose();
-    }
+    setShowSuccess(false);
+    onClose();
+    if (onLoginSuccess) onLoginSuccess(newUser);
   };
 
   if (showSuccess) {

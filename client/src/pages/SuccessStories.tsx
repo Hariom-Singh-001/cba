@@ -4,9 +4,7 @@ import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import Navbar from '@/components/Navbar';
 import Chatbot from '@/components/Chatbot';
-import LoginModal from '@/components/LoginModal';
 import { MessageSquare, Quote } from 'lucide-react';
 import ParticleBackground from '@/components/ParticleBackground';
 
@@ -18,7 +16,6 @@ interface Story {
 }
 
 export default function SuccessStories() {
-  const [isLoginOpen, setIsLoginOpen] = useState(false);
   const [stories, setStories] = useState<Story[]>([]);
   
   // Form State
@@ -72,7 +69,6 @@ export default function SuccessStories() {
   return (
     <div className="min-h-screen text-white">
       <ParticleBackground />
-      <Navbar onLoginClick={() => setIsLoginOpen(true)} />
       
       <main className="relative z-10 pt-24 pb-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
@@ -175,7 +171,6 @@ export default function SuccessStories() {
       </main>
 
       <Chatbot />
-      <LoginModal isOpen={isLoginOpen} onClose={() => setIsLoginOpen(false)} />
     </div>
   );
 }

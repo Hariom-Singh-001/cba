@@ -4,11 +4,10 @@ import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import Navbar from '@/components/Navbar';
 import Chatbot from '@/components/Chatbot';
-import LoginModal from '@/components/LoginModal';
 import { Stethoscope, MapPin, Phone, Package } from 'lucide-react';
 import ParticleBackground from '@/components/ParticleBackground';
+import { useAuth } from '@/context/AuthContext';
 
 interface EquipmentRequest {
   id: number;
@@ -19,8 +18,7 @@ interface EquipmentRequest {
 }
 
 export default function MedicalEquipment() {
-  const [isLoginOpen, setIsLoginOpen] = useState(false);
-  const [user, setUser] = useState<any>(null);
+  const { user } = useAuth();
   const [requests, setRequests] = useState<EquipmentRequest[]>([]); 
   
   const [formData, setFormData] = useState({
@@ -31,11 +29,6 @@ export default function MedicalEquipment() {
   });
 
   useEffect(() => {
-    const stored = localStorage.getItem("cba_user");
-    if (stored) {
-      setUser(JSON.parse(stored));
-    }
-
     fetch('/api/equipment')
       .then(res => res.json())
       .then(data => setRequests(data))
@@ -72,10 +65,8 @@ export default function MedicalEquipment() {
   };
 
   return (
-    <div className="min-h-screen text-white">
+    <div className="min-h-screen bg-background text-white">
       <ParticleBackground />
-      <Navbar onLoginClick={() => setIsLoginOpen(true)} user={null} onLogout={() => {}} />
-      
       <main className="relative z-10 pt-24 pb-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-12">
@@ -168,7 +159,6 @@ export default function MedicalEquipment() {
       </main>
 
       <Chatbot />
-      <LoginModal isOpen={isLoginOpen} onClose={() => setIsLoginOpen(false)} />
     </div>
   );
 }

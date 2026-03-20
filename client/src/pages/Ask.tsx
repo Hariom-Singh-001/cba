@@ -15,7 +15,6 @@ export default function Ask() {
     },
   ]);
   const [input, setInput] = useState('');
-  const [isLoginOpen, setIsLoginOpen] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -64,7 +63,6 @@ export default function Ask() {
   return (
     <div className="min-h-screen text-white flex flex-col">
       <ParticleBackground />
-      <Navbar onLoginClick={() => setIsLoginOpen(true)} />
       
       <main className="relative z-10 container mx-auto px-4 pt-24 pb-8 max-w-4xl h-[calc(100vh-40px)] flex flex-col">
         <div className="mb-8 text-center">

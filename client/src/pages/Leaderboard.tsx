@@ -4,16 +4,13 @@ import { Card } from '@/components/ui/card';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import Navbar from '@/components/Navbar';
 import Chatbot from '@/components/Chatbot';
-import LoginModal from '@/components/LoginModal';
-import RegisterModal from '@/components/RegisterModal';
 import { Trophy, Medal, Award, Droplet, Heart, Stethoscope } from 'lucide-react';
 import ParticleBackground from '@/components/ParticleBackground';
+import { useAuth } from '@/context/AuthContext';
 
 export default function Leaderboard() {
-  const [isLoginOpen, setIsLoginOpen] = useState(false);
-  const [isRegisterOpen, setIsRegisterOpen] = useState(false);
+  const { setIsLoginOpen } = useAuth();
   const [topContributors, setTopContributors] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -124,7 +121,6 @@ export default function Leaderboard() {
   return (
     <div className="min-h-screen text-white">
       <ParticleBackground />
-      <Navbar onLoginClick={() => setIsLoginOpen(true)} />
       
       <main className="relative z-10 pt-24 pb-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
@@ -191,7 +187,7 @@ export default function Leaderboard() {
             </p>
             <Button
               size="lg"
-              onClick={() => setIsRegisterOpen(true)}
+              onClick={() => setIsLoginOpen(true)}
               className="bg-white text-black hover:bg-gray-200 font-bold px-10 py-6"
               data-testid="button-join-now"
             >
@@ -202,8 +198,6 @@ export default function Leaderboard() {
       </main>
 
       <Chatbot />
-      <LoginModal isOpen={isLoginOpen} onClose={() => setIsLoginOpen(false)} />
-      <RegisterModal isOpen={isRegisterOpen} onClose={() => setIsRegisterOpen(false)} />
     </div>
   );
 }

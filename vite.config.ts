@@ -1,12 +1,10 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "path";
-import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
 
 export default defineConfig({
   plugins: [
     react(),
-    runtimeErrorOverlay(),
     ...(process.env.NODE_ENV !== "production" &&
     process.env.REPL_ID !== undefined
       ? [
@@ -32,8 +30,14 @@ export default defineConfig({
     emptyOutDir: true,
   },
   server: {
+    // 1. Disables the overlay for HMR connection errors
+    hmr: {
+      overlay: false,
+    },
+    // 2. Disables the general server-side error overlay in the browser
+    overlay: false,
     fs: {
-      strict: true,
+      strict: false,
       deny: ["**/.*"],
     },
   },

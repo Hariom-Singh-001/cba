@@ -1,16 +1,14 @@
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import Navbar from '@/components/Navbar';
 import Chatbot from '@/components/Chatbot';
-import LoginModal from '@/components/LoginModal';
-import { useState } from 'react';
 import { Heart, Users, Target, Eye, Code, Layout, Server, Cpu } from 'lucide-react';
 import logoImage from '@assets/generated_images/CBA_Healthcare_Logo_0b269405.png';
 import ParticleBackground from '@/components/ParticleBackground';
 
-export default function About() {
-  const [isLoginOpen, setIsLoginOpen] = useState(false);
+import { useAuth } from '@/context/AuthContext';
 
+export default function About() {
+  const { setIsLoginOpen } = useAuth();
   const team = [
     {
       name: 'Hariom Singh',
@@ -63,7 +61,6 @@ export default function About() {
   return (
     <div className="min-h-screen text-white">
       <ParticleBackground />
-      <Navbar onLoginClick={() => setIsLoginOpen(true)} />
       
       <main className="relative z-10 pt-24 pb-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
@@ -171,7 +168,6 @@ export default function About() {
       </main>
 
       <Chatbot />
-      <LoginModal isOpen={isLoginOpen} onClose={() => setIsLoginOpen(false)} />
     </div>
   );
 }

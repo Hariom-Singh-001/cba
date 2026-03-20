@@ -6,6 +6,7 @@ import NotFound from "@/pages/not-found";
 import Navbar from "@/components/Navbar";
 import LoginModal from "@/components/LoginModal";
 import { useState } from "react";
+import { AuthProvider, useAuth } from "@/context/AuthContext";
 
 import Home from "@/pages/Home";
 import DonateBlood from "@/pages/DonateBlood";
@@ -19,75 +20,56 @@ import MyRewards from "@/pages/MyRewards";
 import Ask from "@/pages/Ask";
 import Dashboard from "@/pages/Dashboard";
 
-interface User {
-  id: string;
-  username: string;
-  email?: string;
-  phone?: string;
-}
+function AppContent() {
+  const { user, logout, isLoginOpen, setIsLoginOpen } = useAuth();
+  const [, setLocation] = useLocation();
 
-function Router() {
+  const handleLoginSuccess = () => {
+    setLocation("/profile");
+  };
+
   return (
-    <Switch>
-      <Route path="/" component={Home} />
-      <Route path="/donate-blood" component={DonateBlood} />
-      <Route path="/medical-equipment" component={MedicalEquipment} />
-      <Route path="/raise-funds" component={RaiseFunds} />
-      <Route path="/success-stories" component={SuccessStories} />
-      <Route path="/leaderboard" component={Leaderboard} />
-      <Route path="/about" component={About} />
-      <Route path="/profile" component={Profile} />
-      <Route path="/my-rewards" component={MyRewards} />
-      <Route path="/ask" component={Ask} />
-      <Route path="/dashboard" component={Dashboard} />
-      <Route component={NotFound} />
-    </Switch>
+    <div className="min-h-screen bg-background text-foreground font-sans antialiased">
+      <Navbar 
+        onLoginClick={() => setIsLoginOpen(true)} 
+        user={user as any} 
+        onLogout={logout}
+      />
+      
+      <main>
+        <Switch>
+          <Route path="/" component={Home} />
+          <Route path="/donate-blood" component={DonateBlood} />
+          <Route path="/medical-equipment" component={MedicalEquipment} />
+          <Route path="/raise-funds" component={RaiseFunds} />
+          <Route path="/success-stories" component={SuccessStories} />
+          <Route path="/leaderboard" component={Leaderboard} />
+          <Route path="/about" component={About} />
+          <Route path="/profile" component={Profile} />
+          <Route path="/my-rewards" component={MyRewards} />
+          <Route path="/ask" component={Ask} />
+          <Route path="/dashboard" component={Dashboard} />
+          <Route component={NotFound} />
+        </Switch>
+      </main>
+      
+      <LoginModal 
+        isOpen={isLoginOpen} 
+        onClose={() => setIsLoginOpen(false)} 
+        onLoginSuccess={handleLoginSuccess}
+      />
+      
+      <Toaster />
+    </div>
   );
 }
 
 function App() {
-  const [, setLocation] = useLocation();
-
-  const [user, setUser] = useState<User | null>(() => {
-    const stored = localStorage.getItem("cba_user");
-    return stored ? JSON.parse(stored) : null;
-  });
-
-  const [isLoginOpen, setIsLoginOpen] = useState(false);
-
-  const handleLoginSuccess = (userData: any) => {
-    setUser(userData); 
-    setIsLoginOpen(false); 
-    setLocation("/profile");
-  };
-
-  const handleLogout = () => {
-    localStorage.removeItem("cba_user");
-    setUser(null);
-    setLocation("/"); 
-  };
-
   return (
     <QueryClientProvider client={queryClient}>
-      <div className="min-h-screen bg-background text-foreground font-sans antialiased">
-        <Navbar 
-          onLoginClick={() => setIsLoginOpen(true)} 
-          user={user} 
-          onLogout={handleLogout}
-        />
-        
-        <main className="pt-16">
-          <Router />
-        </main>
-        
-        <LoginModal 
-          isOpen={isLoginOpen} 
-          onClose={() => setIsLoginOpen(false)} 
-          onLoginSuccess={handleLoginSuccess}
-        />
-        
-        <Toaster />
-      </div>
+      <AuthProvider>
+        <AppContent />
+      </AuthProvider>
     </QueryClientProvider>
   );
 }
