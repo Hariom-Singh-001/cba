@@ -72,13 +72,6 @@ export default function Navbar({ onLoginClick, user: propUser, onLogout }: Navba
           </div>
 
           <div className="hidden md:flex items-center gap-4">
-            <Button
-              onClick={onLoginClick}
-              className="bg-primary text-primary-foreground"
-            >
-              Start Making a Difference
-            </Button>
-
             {user ? (
               <Link href="/profile">
                 <Button 
@@ -121,10 +114,6 @@ export default function Navbar({ onLoginClick, user: propUser, onLogout }: Navba
                   <span>{item.label}</span>
                </Link>
              ))}
-             
-             <Button onClick={onLoginClick} className="w-full bg-primary text-primary-foreground">
-               Start Making a Difference
-             </Button>
 
              {user ? (
                <Link href="/profile">

@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { User, Mail, Phone, Droplet, Heart, LogOut, Gift, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLocation } from "wouter";
+import ParticleBackground from '@/components/ParticleBackground';
 
 export default function Profile() {
   const [user, setUser] = useState<any>(null);
@@ -41,75 +42,79 @@ export default function Profile() {
   if (!user) return null;
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen text-white">
+      <ParticleBackground />
       <Navbar onLoginClick={() => {}} user={user} onLogout={handleLogout} />
       
-      <main className="pt-24 pb-16 px-4">
+      <main className="relative z-10 pt-24 pb-16 px-4">
         <div className="max-w-3xl mx-auto">
-          <div className="flex items-center gap-4 mb-8">
-            <div className="h-20 w-20 bg-primary/10 rounded-full flex items-center justify-center border-2 border-primary">
-              <User className="h-10 w-10 text-primary" />
+          <div className="flex items-center gap-6 mb-10 p-6 bg-white/5 border border-white/10 backdrop-blur-xl rounded-3xl shadow-2xl">
+            <div className="h-24 w-24 bg-primary/20 rounded-2xl flex items-center justify-center border-2 border-primary/30 shadow-[0_0_20px_rgba(var(--primary),0.3)]">
+              <User className="h-12 w-12 text-primary" />
             </div>
             <div>
-              <h1 className="text-3xl font-bold capitalize">{user.username}</h1>
-              <p className="text-muted-foreground">Community Hero • {user.points || 0} Points</p>
+              <h1 className="text-4xl font-extrabold capitalize text-white mb-1">{user.username}</h1>
+              <div className="flex items-center gap-3">
+                <span className="px-3 py-1 bg-primary/10 text-primary text-xs font-bold rounded-full border border-primary/20 uppercase tracking-widest">Community Hero</span>
+                <span className="text-gray-400 font-medium">• {user.points || 0} Points</span>
+              </div>
             </div>
           </div>
 
-          <div className="grid gap-6">
-            <Card className="p-6">
-              <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
-                <User className="h-5 w-5" /> Personal Information
+          <div className="grid gap-8">
+            <Card className="p-8 bg-white/5 border-white/10 backdrop-blur-xl shadow-xl">
+              <h2 className="text-2xl font-bold mb-8 flex items-center gap-3 text-white">
+                <User className="h-6 w-6 text-primary" /> Personal Information
               </h2>
-              <div className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-1">
-                    <label className="text-sm font-medium text-muted-foreground">Email Address</label>
-                    <div className="flex items-center gap-2 p-3 bg-secondary/50 rounded-md border border-border">
-                      <Mail className="h-4 w-4 opacity-50" />
-                      {user.email || "No email provided"}
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  <div className="space-y-2">
+                    <label className="text-xs font-bold text-gray-500 uppercase tracking-widest">Email Address</label>
+                    <div className="flex items-center gap-3 p-4 bg-white/5 rounded-xl border border-white/5 text-gray-300">
+                      <Mail className="h-5 w-5 opacity-40 text-primary" />
+                      <span className="font-medium">{user.email || "No email provided"}</span>
                     </div>
                   </div>
-                  <div className="space-y-1">
-                    <label className="text-sm font-medium text-muted-foreground">Phone Number</label>
-                    <div className="flex items-center gap-2 p-3 bg-secondary/50 rounded-md border border-border">
-                      <Phone className="h-4 w-4 opacity-50" />
-                      {user.phone || "No phone provided"}
+                  <div className="space-y-2">
+                    <label className="text-xs font-bold text-gray-500 uppercase tracking-widest">Phone Number</label>
+                    <div className="flex items-center gap-3 p-4 bg-white/5 rounded-xl border border-white/5 text-gray-300">
+                      <Phone className="h-5 w-5 opacity-40 text-primary" />
+                      <span className="font-medium">{user.phone || "No phone provided"}</span>
                     </div>
                   </div>
                 </div>
               </div>
             </Card>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-               <Card className="p-6 border-l-4 border-l-red-500 bg-red-500/5">
-                 <h3 className="font-semibold mb-2 flex items-center gap-2 text-red-700">
-                   <Droplet className="h-5 w-5" /> Blood Donations
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+               <Card className="p-8 bg-white/5 border-white/10 backdrop-blur-xl shadow-xl border-l-4 border-l-red-500 hover:border-red-500/50 transition-all group">
+                 <h3 className="font-bold mb-4 flex items-center gap-3 text-red-400">
+                   <Droplet className="h-6 w-6 group-hover:scale-110 transition-transform" /> Blood Donations
                  </h3>
-                 <p className="text-3xl font-bold">{stats.donationCount}</p>
-                 <p className="text-xs text-muted-foreground">Lives impacted by your donations</p>
+                 <p className="text-5xl font-extrabold text-white mb-2 tracking-tight">{stats.donationCount}</p>
+                 <p className="text-xs text-gray-500 font-medium uppercase tracking-wider">Lives impacted by your donations</p>
                </Card>
-               <Card className="p-6 border-l-4 border-l-green-500 bg-green-500/5">
-                 <h3 className="font-semibold mb-2 flex items-center gap-2 text-green-700">
-                   <Heart className="h-5 w-5" /> Campaigns Started
+               <Card className="p-8 bg-white/5 border-white/10 backdrop-blur-xl shadow-xl border-l-4 border-l-green-500 hover:border-green-500/50 transition-all group">
+                 <h3 className="font-bold mb-4 flex items-center gap-3 text-green-400">
+                   <Heart className="h-6 w-6 group-hover:scale-110 transition-transform" /> Campaigns Started
                  </h3>
-                 <p className="text-3xl font-bold">{stats.campaignCount}</p>
-                 <p className="text-xs text-muted-foreground">Fundraising initiatives launched</p>
+                 <p className="text-5xl font-extrabold text-white mb-2 tracking-tight">{stats.campaignCount}</p>
+                 <p className="text-xs text-gray-500 font-medium uppercase tracking-wider">Fundraising initiatives launched</p>
                </Card>
             </div>
 
             <Button 
                 onClick={() => setLocation("/my-rewards")}
-                className="w-full py-6 text-lg font-semibold bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 text-white shadow-md transition-all"
+                className="w-full py-8 text-xl font-extrabold bg-gradient-to-r from-purple-600 to-indigo-700 hover:from-purple-700 hover:to-indigo-800 text-white shadow-2xl shadow-purple-900/20 transition-all rounded-2xl group border-none"
             >
-                <Gift className="mr-3 h-6 w-6" /> 
+                <Gift className="mr-4 h-7 w-7 group-hover:rotate-12 transition-transform" /> 
                 View My Rewards & Perks
-                <ChevronRight className="ml-auto h-5 w-5 opacity-70" />
+                <ChevronRight className="ml-auto h-6 w-6 opacity-50 group-hover:translate-x-1 transition-transform" />
             </Button>
 
-            <div className="flex justify-end mt-4">
-                <Button variant="ghost" className="text-muted-foreground hover:text-destructive" onClick={handleLogout}>
-                   <LogOut className="mr-2 h-4 w-4" /> Sign Out
+            <div className="flex justify-center mt-6 pb-12">
+                <Button variant="ghost" className="text-gray-500 hover:text-red-400 hover:bg-red-400/5 font-bold transition-colors" onClick={handleLogout}>
+                   <LogOut className="mr-2 h-5 w-5" /> Sign Out
                 </Button>
             </div>
           </div>

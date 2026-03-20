@@ -9,6 +9,7 @@ import Navbar from '@/components/Navbar';
 import Chatbot from '@/components/Chatbot';
 import LoginModal from '@/components/LoginModal';
 import { Users } from 'lucide-react';
+import ParticleBackground from '@/components/ParticleBackground';
 
 // FIX: Allow image to be string, null, or undefined to prevent TS errors
 interface Campaign {
@@ -99,24 +100,25 @@ export default function RaiseFunds() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen text-white">
+      <ParticleBackground />
       <Navbar onLoginClick={() => setIsLoginOpen(true)} />
       
-      <main className="pt-24 pb-16 px-4 sm:px-6 lg:px-8">
+      <main className="relative z-10 pt-24 pb-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
             
             {/* Left: Create Campaign Form */}
             <div>
-              <h1 className="text-4xl font-bold mb-6">Start a Fundraiser</h1>
-              <p className="text-xl text-muted-foreground mb-8">
+              <h1 className="text-4xl font-bold mb-6 text-white">Start a Fundraiser</h1>
+              <p className="text-xl text-gray-400 mb-8">
                 Help those in need by starting a medical fundraising campaign.
               </p>
 
-              <Card className="p-6">
+              <Card className="p-6 bg-white/5 border-white/10 backdrop-blur-xl shadow-xl">
                 <form onSubmit={handleSubmit} className="space-y-6">
                   <div className="space-y-2">
-                    <Label htmlFor="title">Campaign Title</Label>
+                    <Label htmlFor="title" className="text-gray-300">Campaign Title</Label>
                     <Input 
                       id="title" 
                       name="title" 
@@ -124,11 +126,12 @@ export default function RaiseFunds() {
                       required 
                       onChange={handleChange} 
                       value={formData.title} 
+                      className="bg-white/5 border-white/10 text-white placeholder:text-gray-500"
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="amount">Goal Amount ($)</Label>
+                    <Label htmlFor="amount" className="text-gray-300">Goal Amount ($)</Label>
                     <Input 
                       id="amount" 
                       name="amount" 
@@ -137,34 +140,36 @@ export default function RaiseFunds() {
                       required 
                       onChange={handleChange} 
                       value={formData.amount} 
+                      className="bg-white/5 border-white/10 text-white placeholder:text-gray-500"
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="gstNumber">GST Number (Optional)</Label>
+                    <Label htmlFor="gstNumber" className="text-gray-300">GST Number (Optional)</Label>
                     <Input 
                       id="gstNumber" 
                       name="gstNumber" 
                       placeholder="Enter GST number for verification" 
                       onChange={handleChange} 
                       value={formData.gstNumber} 
+                      className="bg-white/5 border-white/10 text-white placeholder:text-gray-500"
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="description">Story / Description</Label>
+                    <Label htmlFor="description" className="text-gray-300">Story / Description</Label>
                     <Textarea 
                       id="description" 
                       name="description" 
                       placeholder="Tell us why this fund is needed..." 
-                      className="h-32"
+                      className="h-32 bg-white/5 border-white/10 text-white placeholder:text-gray-500"
                       required 
                       onChange={handleChange} 
                       value={formData.description} 
                     />
                   </div>
 
-                  <Button type="submit" className="w-full" size="lg">
+                  <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-white font-bold py-6 shadow-lg shadow-primary/20" size="lg">
                     Create Campaign
                   </Button>
                 </form>
@@ -173,33 +178,33 @@ export default function RaiseFunds() {
 
             {/* Right: List of Campaigns */}
             <div className="space-y-6">
-              <h2 className="text-2xl font-bold">Active Campaigns</h2>
+              <h2 className="text-2xl font-bold text-white">Active Campaigns</h2>
               
               {campaigns.length === 0 ? (
-                <p className="text-muted-foreground">No active campaigns yet. Be the first to start one!</p>
+                <p className="text-gray-500 italic text-center p-12 bg-white/5 rounded-2xl border border-white/10 backdrop-blur-xl">No active campaigns yet. Be the first to start one!</p>
               ) : (
                 <div className="grid gap-6">
                   {campaigns.map((campaign) => (
-                    <Card key={campaign.id} className="p-6 hover-elevate">
-                      <h3 className="text-xl font-semibold mb-2">{campaign.title}</h3>
-                      <p className="text-sm text-muted-foreground mb-4 line-clamp-2">
+                    <Card key={campaign.id} className="p-6 bg-white/5 border-white/10 backdrop-blur-xl hover:border-primary/50 transition-all duration-300 shadow-md">
+                      <h3 className="text-xl font-semibold mb-2 text-white">{campaign.title}</h3>
+                      <p className="text-sm text-gray-400 mb-6 line-clamp-2 leading-relaxed">
                         {campaign.description}
                       </p>
                       
-                      <div className="space-y-3 mb-4">
+                      <div className="space-y-4 mb-6">
                         <div className="flex justify-between text-sm">
-                          <span className="text-muted-foreground">Raised: $0</span>
-                          <span className="font-semibold">Goal: ${campaign.amount}</span>
+                          <span className="text-gray-500">Raised: <span className="text-green-400 font-medium">$0</span></span>
+                          <span className="text-gray-300 font-semibold">Goal: ${campaign.amount}</span>
                         </div>
-                        <Progress value={0} className="h-2" />
+                        <Progress value={0} className="h-2 bg-white/10" />
                       </div>
 
-                      <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
-                        <Users className="h-4 w-4" />
+                      <div className="flex items-center gap-2 text-sm text-gray-500 mb-6">
+                        <Users className="h-4 w-4 text-primary" />
                         <span>Be the first supporter</span>
                       </div>
 
-                      <Button className="w-full bg-secondary">
+                      <Button className="w-full bg-secondary hover:bg-secondary/80 text-secondary-foreground font-bold">
                         Donate Now
                       </Button>
                     </Card>

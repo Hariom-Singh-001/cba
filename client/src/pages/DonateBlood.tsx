@@ -10,6 +10,7 @@ import Navbar from '@/components/Navbar';
 import Chatbot from '@/components/Chatbot';
 import LoginModal from '@/components/LoginModal';
 import { Droplet } from 'lucide-react';
+import ParticleBackground from '@/components/ParticleBackground';
 
 export default function DonateBlood() {
   const [isLoginOpen, setIsLoginOpen] = useState(false);
@@ -93,35 +94,52 @@ export default function DonateBlood() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen text-white">
+      <ParticleBackground />
       <Navbar onLoginClick={() => setIsLoginOpen(true)} user={null} onLogout={() => {}} />
       
-      <main className="pt-24 pb-16 px-4 sm:px-6 lg:px-8">
+      <main className="relative z-10 pt-24 pb-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
             <div>
-              <h1 className="text-4xl font-bold mb-6">Donate Blood, Save Lives</h1>
-              <p className="text-xl text-muted-foreground mb-8">Your donation can save up to three lives.</p>
-              <Card className="p-6">
+              <h1 className="text-4xl font-bold mb-6 text-white">Donate Blood, Save Lives</h1>
+              <p className="text-xl text-gray-400 mb-8">Your donation can save up to three lives.</p>
+              <Card className="p-6 bg-white/5 border-white/10 backdrop-blur-xl shadow-xl">
                 <form onSubmit={handleSubmit} className="space-y-6">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-2"><Label>Full Name</Label><Input name="name" required onChange={handleChange} value={formData.name} /></div>
-                    <div className="space-y-2"><Label>Age</Label><Input name="age" type="number" required onChange={handleChange} value={formData.age} /></div>
+                    <div className="space-y-2">
+                      <Label className="text-gray-300">Full Name</Label>
+                      <Input name="name" required onChange={handleChange} value={formData.name} className="bg-white/5 border-white/10 text-white placeholder:text-gray-500" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-gray-300">Age</Label>
+                      <Input name="age" type="number" required onChange={handleChange} value={formData.age} className="bg-white/5 border-white/10 text-white placeholder:text-gray-500" />
+                    </div>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-2"><Label>Phone</Label><Input name="phone" type="tel" required onChange={handleChange} value={formData.phone} /></div>
                     <div className="space-y-2">
-                      <Label>Blood Type</Label>
+                      <Label className="text-gray-300">Phone</Label>
+                      <Input name="phone" type="tel" required onChange={handleChange} value={formData.phone} className="bg-white/5 border-white/10 text-white placeholder:text-gray-500" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-gray-300">Blood Type</Label>
                       <Select onValueChange={handleSelectChange} value={formData.bloodGroup}>
-                        <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
-                        <SelectContent>{bloodTypes.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
+                        <SelectTrigger className="bg-white/5 border-white/10 text-white">
+                          <SelectValue placeholder="Select" />
+                        </SelectTrigger>
+                        <SelectContent className="bg-[#0a0a0a] border-white/10 text-white">
+                          {bloodTypes.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+                        </SelectContent>
                       </Select>
                     </div>
                   </div>
-                  <div className="space-y-2"><Label>City</Label><Input name="city" required onChange={handleChange} value={formData.city} /></div>
+                  <div className="space-y-2">
+                    <Label className="text-gray-300">City</Label>
+                    <Input name="city" required onChange={handleChange} value={formData.city} className="bg-white/5 border-white/10 text-white placeholder:text-gray-500" />
+                  </div>
                   
                   <div className="space-y-2">
-                    <Label htmlFor="abhaId">ABHA ID (14 digits)</Label>
+                    <Label htmlFor="abhaId" className="text-gray-300">ABHA ID (14 digits)</Label>
                     <Input 
                       id="abhaId" 
                       name="abhaId" 
@@ -129,46 +147,52 @@ export default function DonateBlood() {
                       maxLength={14}
                       onChange={handleChange} 
                       value={formData.abhaId} 
+                      className="bg-white/5 border-white/10 text-white placeholder:text-gray-500"
                     />
                   </div>
 
                   <div className="flex items-start space-x-2">
-                    <Checkbox checked={agreed} onCheckedChange={(c) => setAgreed(c as boolean)} />
-                    <Label>I confirm I am in good health.</Label>
+                    <Checkbox checked={agreed} onCheckedChange={(c) => setAgreed(c as boolean)} className="border-white/10 data-[state=checked]:bg-primary" />
+                    <Label className="text-gray-400">I confirm I am in good health.</Label>
                   </div>
-                  <Button type="submit" className="w-full" size="lg">Register as Donor</Button>
+                  <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-white font-bold py-6 shadow-lg shadow-primary/20" size="lg">
+                    Register as Donor
+                  </Button>
                 </form>
               </Card>
             </div>
             <div className="space-y-8">
-               <Card className="p-6 bg-primary/5 border-primary/20">
+               <Card className="p-6 bg-white/5 border-white/10 backdrop-blur-xl shadow-xl">
                 <div className="flex items-start gap-4">
-                  <Droplet className="h-6 w-6 text-primary mt-1" />
-                  <div><h3 className="font-semibold mb-2">Why Donate?</h3><p className="text-sm text-muted-foreground">Every 2 seconds someone needs blood.</p></div>
+                  <Droplet className="h-6 w-6 text-red-400 mt-1" />
+                  <div>
+                    <h3 className="font-semibold mb-2 text-white text-lg">Why Donate?</h3>
+                    <p className="text-sm text-gray-400">Every 2 seconds someone needs blood. Your contribution is vital to saving lives in our community.</p>
+                  </div>
                 </div>
               </Card>
 
               <div>
-                <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
-                  <Droplet className="h-6 w-6 text-primary" />
+                <h2 className="text-2xl font-bold mb-4 flex items-center gap-2 text-white">
+                  <Droplet className="h-6 w-6 text-red-400" />
                   Recent Registrations
                 </h2>
                 <div className="grid grid-cols-1 gap-4">
                   {recentDonations.length === 0 ? (
-                    <p className="text-muted-foreground italic text-center p-8 bg-muted/20 rounded-lg">No recent donations found.</p>
+                    <p className="text-gray-500 italic text-center p-8 bg-white/5 rounded-lg border border-white/10 backdrop-blur-xl">No recent donations found.</p>
                   ) : (
                     recentDonations.slice(0, 5).map((donation) => (
-                      <Card key={donation.id} className="p-4 hover:shadow-md transition-shadow border-l-4 border-primary">
+                      <Card key={donation.id} className="p-4 bg-white/5 border-white/10 backdrop-blur-xl hover:border-primary/50 transition-all duration-300 border-l-4 border-l-red-400">
                         <div className="flex justify-between items-start">
                           <div>
-                            <h4 className="font-bold text-lg">{donation.name}</h4>
-                            <p className="text-sm text-muted-foreground">{donation.city} • {donation.age} years old</p>
+                            <h4 className="font-bold text-lg text-white">{donation.name}</h4>
+                            <p className="text-sm text-gray-400">{donation.city} • {donation.age} years old</p>
                           </div>
-                          <Badge variant="outline" className="bg-primary/10 text-primary font-bold">
+                          <Badge variant="outline" className="bg-red-400/10 text-red-400 border-red-400/20 font-bold px-3 py-1">
                             {donation.bloodGroup}
                           </Badge>
                         </div>
-                        <p className="text-xs text-muted-foreground mt-2">
+                        <p className="text-xs text-gray-500 mt-2">
                           Registered on {new Date(donation.donation_date).toLocaleDateString()}
                         </p>
                       </Card>
