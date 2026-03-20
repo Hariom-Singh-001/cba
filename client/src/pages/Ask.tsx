@@ -7,7 +7,7 @@ import { Send, User, Bot, Sparkles } from 'lucide-react';
 export default function Ask() {
   const [messages, setMessages] = useState<{ text: string; isUser: boolean; timestamp: Date }[]>([
     { 
-      text: "Hello! I'm your CBA AI Assistant. How can I help you today? You can ask about blood donation, medical equipment, or fundraising.", 
+      text: "Hello! I'm your CBA AI Assistant. How can I help you today?", 
       isUser: false,
       timestamp: new Date()
     },
