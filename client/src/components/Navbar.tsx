@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
-import { Menu, X, Home, Trophy, MessageSquare, Info, User } from 'lucide-react';
+import { Menu, X, Home, Trophy, MessageSquare, Info, User, HelpCircle } from 'lucide-react';
 import logoImage from '@assets/generated_images/CBA_Healthcare_Logo_0b269405.png';
 
 interface UserData {
@@ -42,6 +42,7 @@ export default function Navbar({ onLoginClick, user: propUser, onLogout }: Navba
     { path: '/', label: 'Home', icon: Home },
     { path: '/leaderboard', label: 'Leaderboard', icon: Trophy },
     { path: '/success-stories', label: 'Success Stories', icon: MessageSquare },
+    { path: '/ask', label: 'Ask AI', icon: HelpCircle },
     { path: '/about', label: 'About', icon: Info },
   ];
 

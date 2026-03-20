@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Droplet, Heart, Stethoscope, TrendingUp, Users, Award } from 'lucide-react';
+import { Droplet, Heart, Stethoscope, TrendingUp, Users, Award, MessageSquare } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import VideoBackground from '@/components/VideoBackground';
 import AdSlider from '@/components/AdSlider';
@@ -33,6 +33,13 @@ export default function Home() {
       description: 'Request or donate medical equipment. Connect those in need with life-saving devices.',
       link: '/medical-equipment',
       color: 'text-accent-foreground',
+    },
+    {
+      icon: MessageSquare,
+      title: 'Ask',
+      description: 'Have questions? Our AI assistant is here to help you with all your blood donation and healthcare queries.',
+      link: '/ask',
+      color: 'text-secondary',
     },
   ];
 
@@ -106,7 +113,7 @@ export default function Home() {
             <h2 className="text-4xl font-bold text-center mb-12">How Can You Help?</h2>
 
             {/* Features grid */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
               {features.map((feature) => {
                 const Icon = feature.icon; // safe icon render
                 const testId = `button-${feature.title.toLowerCase().replace(/\s+/g, '-')}`;

@@ -16,6 +16,7 @@ import Leaderboard from "@/pages/Leaderboard";
 import About from "@/pages/About";
 import Profile from "@/pages/Profile";
 import MyRewards from "@/pages/MyRewards";
+import Ask from "@/pages/Ask";
 
 interface User {
   username: string;
@@ -35,6 +36,7 @@ function Router() {
       <Route path="/about" component={About} />
       <Route path="/profile" component={Profile} />
       <Route path="/my-rewards" component={MyRewards} />
+      <Route path="/ask" component={Ask} />
       <Route component={NotFound} />
     </Switch>
   );
