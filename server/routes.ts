@@ -27,8 +27,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       const user = await storage.createUser(req.body as RegisterUser);
       res.status(201).json(user);
-    } catch (error) {
-      res.status(500).json({ message: "Error registering user" });
+    } catch (error: any) {
+      console.error("Registration error:", error);
+      res.status(500).json({ message: "Error registering user: " + (error.message || "Unknown error") });
     }
   });
 
@@ -41,6 +42,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { password, ...userInfo } = user;
       res.json({ message: "Login successful", user: userInfo });
     } catch (error) {
+      console.error("Login error:", error);
       res.status(500).json({ message: "Login failed" });
     }
   });

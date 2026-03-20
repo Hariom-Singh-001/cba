@@ -13,7 +13,7 @@ export interface LoginUser {
 
 // Blood Donation Form
 export interface BloodDonation {
-  userId?: number;
+  userId?: string;
   name: string;
   age: number;
   phone: string;
@@ -23,7 +23,7 @@ export interface BloodDonation {
 
 // Raise Fund Campaign
 export interface CampaignInput {
-  userId?: number;
+  userId?: string;
   title: string;
   description: string;
   amount: number;  
@@ -32,7 +32,7 @@ export interface CampaignInput {
 
 // Medical Equipment Request
 export interface EquipmentRequestInput {
-  userId?: number;
+  userId?: string;
   name: string;
   requirement: string;
   phone: string;
@@ -41,7 +41,7 @@ export interface EquipmentRequestInput {
 
 // Success Story
 export interface StoryInput {
-  userId?: number;
+  userId?: string;
   name: string;
   story: string;
   image?: string;

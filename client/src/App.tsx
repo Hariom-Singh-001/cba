@@ -19,7 +19,7 @@ import MyRewards from "@/pages/MyRewards";
 import Ask from "@/pages/Ask";
 
 interface User {
-  id: number;
+  id: string;
   username: string;
   email?: string;
   phone?: string;
