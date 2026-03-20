@@ -38,9 +38,9 @@ export async function getUserByUsername(username: string) {
 // -------------------------------
 export async function saveBloodDonation(data: BloodDonation) {
   const [rows]: any = await db.query(
-    `INSERT INTO blood_donations (name, age, phone, bloodGroup, city)
-     VALUES (?, ?, ?, ?, ?)`,
-    [data.name, data.age, data.phone, data.bloodGroup, data.city]
+    `INSERT INTO blood_donations (user_id, name, age, phone, bloodGroup, city)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+    [data.userId || null, data.name, data.age, data.phone, data.bloodGroup, data.city]
   );
 
   return { id: rows.insertId, ...data };
@@ -51,9 +51,9 @@ export async function saveBloodDonation(data: BloodDonation) {
 // -------------------------------
 export async function saveFundCampaign(data: CampaignInput) {
   const [rows]: any = await db.query(
-    `INSERT INTO campaigns (title, description, amount, image)
-     VALUES (?, ?, ?, ?)`,
-    [data.title, data.description, data.amount, data.image || null]
+    `INSERT INTO campaigns (user_id, title, description, amount, image)
+     VALUES (?, ?, ?, ?, ?)`,
+    [data.userId || null, data.title, data.description, data.amount, data.image || null]
   );
 
   return { id: rows.insertId, ...data };
@@ -77,9 +77,9 @@ export async function getCampaignById(id: number) {
 // -------------------------------
 export async function saveEquipmentRequest(data: EquipmentRequestInput) {
   const [rows]: any = await db.query(
-    `INSERT INTO equipment_requests (name, requirement, phone, address)
-     VALUES (?, ?, ?, ?)`,
-    [data.name, data.requirement, data.phone, data.address]
+    `INSERT INTO equipment_requests (user_id, name, requirement, phone, address)
+     VALUES (?, ?, ?, ?, ?)`,
+    [data.userId || null, data.name, data.requirement, data.phone, data.address]
   );
 
   return { id: rows.insertId, ...data };
@@ -96,9 +96,9 @@ export async function getAllEquipment() {
 // -------------------------------
 export async function saveStory(data: StoryInput) {
   const [rows]: any = await db.query(
-    `INSERT INTO stories (name, story, image)
-     VALUES (?, ?, ?)`,
-    [data.name, data.story, data.image || null]
+    `INSERT INTO stories (user_id, name, story, image)
+     VALUES (?, ?, ?, ?)`,
+    [data.userId || null, data.name, data.story, data.image || null]
   );
 
   return { id: rows.insertId, ...data };

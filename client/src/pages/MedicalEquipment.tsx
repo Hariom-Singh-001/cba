@@ -19,6 +19,7 @@ interface EquipmentRequest {
 
 export default function MedicalEquipment() {
   const [isLoginOpen, setIsLoginOpen] = useState(false);
+  const [user, setUser] = useState<any>(null);
   const [requests, setRequests] = useState<EquipmentRequest[]>([]); 
   
   const [formData, setFormData] = useState({
@@ -29,6 +30,11 @@ export default function MedicalEquipment() {
   });
 
   useEffect(() => {
+    const stored = localStorage.getItem("cba_user");
+    if (stored) {
+      setUser(JSON.parse(stored));
+    }
+
     fetch('/api/equipment')
       .then(res => res.json())
       .then(data => setRequests(data))
@@ -46,7 +52,7 @@ export default function MedicalEquipment() {
       const response = await fetch('/api/equipment', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, userId: user?.id }),
       });
 
       if (response.ok) {

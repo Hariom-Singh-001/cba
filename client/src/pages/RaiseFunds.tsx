@@ -21,6 +21,7 @@ interface Campaign {
 
 export default function RaiseFunds() {
   const [isLoginOpen, setIsLoginOpen] = useState(false);
+  const [user, setUser] = useState<any>(null);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   
   // Form State
@@ -32,6 +33,11 @@ export default function RaiseFunds() {
 
   // 1. Fetch Campaigns on Page Load
   useEffect(() => {
+    const stored = localStorage.getItem("cba_user");
+    if (stored) {
+      setUser(JSON.parse(stored));
+    }
+
     fetch('/api/campaigns')
       .then((res) => res.json())
       .then((data) => {
@@ -69,6 +75,7 @@ export default function RaiseFunds() {
           title: formData.title,
           description: formData.description,
           amount: amountValue,
+          userId: user?.id,
         }),
       });
 

@@ -64,7 +64,8 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess }: LoginMod
       });
 
       if (res.ok) {
-        setNewUser(formData);
+        const data = await res.json();
+        setNewUser(data);
         setShowSuccess(true);
       } else {
         const errorData = await res.json();

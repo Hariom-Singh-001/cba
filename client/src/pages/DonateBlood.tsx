@@ -12,8 +12,16 @@ import { Droplet } from 'lucide-react';
 
 export default function DonateBlood() {
   const [isLoginOpen, setIsLoginOpen] = useState(false);
+  const [user, setUser] = useState<any>(null);
   const [formData, setFormData] = useState({ name: '', age: '', phone: '', city: '', bloodGroup: '' });
   const [agreed, setAgreed] = useState(false);
+
+  React.useEffect(() => {
+    const stored = localStorage.getItem("cba_user");
+    if (stored) {
+      setUser(JSON.parse(stored));
+    }
+  }, []);
 
   const bloodTypes = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 
@@ -33,7 +41,11 @@ export default function DonateBlood() {
       const response = await fetch('/api/donate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...formData, age: parseInt(formData.age) }),
+        body: JSON.stringify({ 
+          ...formData, 
+          age: parseInt(formData.age),
+          userId: user?.id 
+        }),
       });
 
       if (response.ok) {

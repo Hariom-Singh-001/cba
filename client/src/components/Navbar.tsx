@@ -5,6 +5,7 @@ import { Menu, X, Home, Trophy, MessageSquare, Info, User, HelpCircle } from 'lu
 import logoImage from '@assets/generated_images/CBA_Healthcare_Logo_0b269405.png';
 
 interface UserData {
+  id: number;
   username: string;
   email?: string;
 }
