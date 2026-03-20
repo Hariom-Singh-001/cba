@@ -7,16 +7,31 @@ import { useLocation } from "wouter";
 
 export default function Profile() {
   const [user, setUser] = useState<any>(null);
+  const [stats, setStats] = useState({ donationCount: 0, campaignCount: 0 });
   const [, setLocation] = useLocation();
 
   useEffect(() => {
     const storedUser = localStorage.getItem("cba_user");
     if (storedUser) {
-      setUser(JSON.parse(storedUser));
+      const parsedUser = JSON.parse(storedUser);
+      setUser(parsedUser);
+      fetchStats(parsedUser.id);
     } else {
       setLocation("/"); 
     }
   }, [setLocation]);
+
+  const fetchStats = async (userId: string) => {
+    try {
+      const response = await fetch(`/api/user/stats/${userId}`);
+      if (response.ok) {
+        const data = await response.json();
+        setStats(data);
+      }
+    } catch (error) {
+      console.error("Failed to fetch stats:", error);
+    }
+  };
 
   const handleLogout = () => {
     localStorage.removeItem("cba_user");
@@ -37,7 +52,7 @@ export default function Profile() {
             </div>
             <div>
               <h1 className="text-3xl font-bold capitalize">{user.username}</h1>
-              <p className="text-muted-foreground">Community Hero</p>
+              <p className="text-muted-foreground">Community Hero • {user.points || 0} Points</p>
             </div>
           </div>
 
@@ -71,15 +86,15 @@ export default function Profile() {
                  <h3 className="font-semibold mb-2 flex items-center gap-2 text-red-700">
                    <Droplet className="h-5 w-5" /> Blood Donations
                  </h3>
-                 <p className="text-3xl font-bold">0</p>
+                 <p className="text-3xl font-bold">{stats.donationCount}</p>
                  <p className="text-xs text-muted-foreground">Lives impacted by your donations</p>
                </Card>
                <Card className="p-6 border-l-4 border-l-green-500 bg-green-500/5">
                  <h3 className="font-semibold mb-2 flex items-center gap-2 text-green-700">
-                   <Heart className="h-5 w-5" /> Campaigns Supported
+                   <Heart className="h-5 w-5" /> Campaigns Started
                  </h3>
-                 <p className="text-3xl font-bold">$0</p>
-                 <p className="text-xs text-muted-foreground">Total funds contributed</p>
+                 <p className="text-3xl font-bold">{stats.campaignCount}</p>
+                 <p className="text-xs text-muted-foreground">Fundraising initiatives launched</p>
                </Card>
             </div>
 

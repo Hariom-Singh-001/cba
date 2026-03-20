@@ -19,6 +19,7 @@ export interface BloodDonation {
   phone: string;
   bloodGroup: string;
   city: string;
+  abhaId?: string;
 }
 
 // Raise Fund Campaign
@@ -28,6 +29,7 @@ export interface CampaignInput {
   description: string;
   amount: number;  
   image?: string;  // URL or base64
+  gstNumber?: string;
 }
 
 // Medical Equipment Request

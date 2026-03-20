@@ -4,11 +4,42 @@ import Navbar from '@/components/Navbar';
 import Chatbot from '@/components/Chatbot';
 import LoginModal from '@/components/LoginModal';
 import { useState } from 'react';
-import { Heart, Users, Target, Eye } from 'lucide-react';
+import { Heart, Users, Target, Eye, Code, Layout, Server, Cpu } from 'lucide-react';
 import logoImage from '@assets/generated_images/CBA_Healthcare_Logo_0b269405.png';
 
 export default function About() {
   const [isLoginOpen, setIsLoginOpen] = useState(false);
+
+  const team = [
+    {
+      name: 'Hariom Singh',
+      role: 'Fullstack Developer',
+      icon: Code,
+      color: 'text-primary',
+      bg: 'bg-primary/10'
+    },
+    {
+      name: 'Pratham Kumar Singh',
+      role: 'Frontend Developer',
+      icon: Layout,
+      color: 'text-secondary',
+      bg: 'bg-secondary/10'
+    },
+    {
+      name: 'Priyanshu Sharma',
+      role: 'Backend Developer',
+      icon: Server,
+      color: 'text-accent-foreground',
+      bg: 'bg-accent/10'
+    },
+    {
+      name: 'Rabbi Raspreet Kaur',
+      role: 'AI/ML Expert',
+      icon: Cpu,
+      color: 'text-primary',
+      bg: 'bg-primary/10'
+    },
+  ];
 
   const values = [
     {
@@ -96,6 +127,29 @@ export default function About() {
               </div>
             </div>
           </Card>
+
+          {/* Team Section */}
+          <div className="mt-24 mb-16">
+            <h2 className="text-3xl font-bold text-center mb-12">Meet Our Team</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+              {team.map((member, idx) => (
+                <Card key={idx} className="p-8 text-center hover-elevate border-t-4 border-t-primary/20 transition-all duration-300">
+                  <div className={`h-16 w-16 mx-auto mb-6 rounded-2xl ${member.bg} flex items-center justify-center`}>
+                    <member.icon className={`h-8 w-8 ${member.color}`} />
+                  </div>
+                  <h3 className="text-xl font-bold mb-2">{member.name}</h3>
+                  <p className="text-sm text-muted-foreground font-medium uppercase tracking-wider">
+                    {member.role}
+                  </p>
+                  <div className="mt-6 pt-6 border-t border-border/50 flex justify-center gap-4">
+                    <div className="h-2 w-2 rounded-full bg-primary/20" />
+                    <div className="h-2 w-2 rounded-full bg-primary/40" />
+                    <div className="h-2 w-2 rounded-full bg-primary/20" />
+                  </div>
+                </Card>
+              ))}
+            </div>
+          </div>
 
           <div className="text-center mt-16">
             <h2 className="text-3xl font-bold mb-4">Join Our Mission</h2>

@@ -48,28 +48,98 @@ export async function getUserByUsername(username: string) {
 // BLOOD DONATION FORM
 // -------------------------------
 export async function saveBloodDonation(data: BloodDonation) {
-  const id = crypto.randomUUID();
-  await db.query(
-    `INSERT INTO blood_donations (id, user_id, blood_type, donation_date, location, status)
-     VALUES (?, ?, ?, ?, ?, ?)`,
-    [id, data.userId || 'anonymous', data.bloodGroup, new Date(), data.city, 'Pending']
-  );
+  try {
+    const id = crypto.randomUUID();
+    console.log("Saving donation with ID:", id, "Data:", JSON.stringify(data));
+    
+    await db.query(
+      `INSERT INTO blood_donations (id, user_id, name, age, phone, blood_type, donation_date, location, status, abha_id)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        id, 
+        data.userId || null, 
+        data.name || 'Anonymous', 
+        data.age || 0, 
+        data.phone || 'N/A', 
+        data.bloodGroup || 'O+', 
+        new Date().toISOString().slice(0, 19).replace('T', ' '), 
+        data.city || 'N/A', 
+        'Pending',
+        data.abhaId || null
+      ]
+    );
 
-  return { id, ...data };
+    // Award points to the user for donating
+    if (data.userId && data.userId !== 'anonymous') {
+      try {
+        await db.query(
+          `UPDATE users SET points = points + 50 WHERE id = ?`,
+          [data.userId]
+        );
+      } catch (err) {
+        console.warn("Failed to update user points:", err);
+        // Don't throw, we still want to return the donation result
+      }
+    }
+
+    return { id, ...data };
+  } catch (error) {
+    console.error("Error in saveBloodDonation:", error);
+    throw error;
+  }
+}
+
+export async function getAllDonations() {
+  const [rows]: any = await db.query(`SELECT * FROM blood_donations ORDER BY donation_date DESC`);
+  return rows.map((r: any) => ({
+    ...r,
+    bloodGroup: r.blood_type,
+    city: r.location
+  }));
 }
 
 // -------------------------------
 // RAISE FUND -> CAMPAIGNS
 // -------------------------------
 export async function saveFundCampaign(data: CampaignInput) {
-  const id = crypto.randomUUID();
-  await db.query(
-    `INSERT INTO campaigns (id, user_id, title, description, goal_amount, current_amount, category, status)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-    [id, data.userId || 'anonymous', data.title, data.description, data.amount, 0, 'Medical', 'Active']
-  );
+  try {
+    const id = crypto.randomUUID();
+    console.log("Saving campaign with ID:", id, "Data size:", JSON.stringify(data).length);
+    
+    await db.query(
+      `INSERT INTO campaigns (id, user_id, title, description, goal_amount, current_amount, category, status, gst_number, image)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        id, 
+        data.userId || null, 
+        data.title, 
+        data.description, 
+        data.amount, 
+        0, 
+        'Medical', 
+        'Active',
+        data.gstNumber || null,
+        data.image || null
+      ]
+    );
 
-  return { id, ...data };
+    // Award points to the user for starting a campaign
+    if (data.userId && data.userId !== 'anonymous') {
+      try {
+        await db.query(
+          `UPDATE users SET points = points + 30 WHERE id = ?`,
+          [data.userId]
+        );
+      } catch (err) {
+        console.warn("Failed to update user points for campaign:", err);
+      }
+    }
+
+    return { id, ...data };
+  } catch (error) {
+    console.error("Error in saveFundCampaign:", error);
+    throw error;
+  }
 }
 
 export async function getAllCampaigns() {
@@ -101,27 +171,94 @@ export async function getCampaignById(id: string) {
 // MEDICAL EQUIPMENT REQUEST
 // -------------------------------
 export async function saveEquipmentRequest(data: EquipmentRequestInput) {
-  const id = crypto.randomUUID();
-  await db.query(
-    `INSERT INTO equipment_requests (id, user_id, equipment_name, quantity, urgency, status)
-     VALUES (?, ?, ?, ?, ?, ?)`,
-    [id, data.userId || 'anonymous', data.requirement, 1, 'Medium', 'Pending']
-  );
+  try {
+    const id = crypto.randomUUID();
+    console.log("Saving equipment request with ID:", id, "Data:", JSON.stringify(data));
 
-  return { id, ...data };
+    await db.query(
+      `INSERT INTO equipment_requests (id, user_id, name, equipment_name, phone, address, quantity, urgency, status)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        id, 
+        data.userId || null, 
+        data.name || 'Anonymous', 
+        data.requirement || 'Equipment', 
+        data.phone || 'N/A', 
+        data.address || 'N/A', 
+        1, 
+        'Medium', 
+        'Pending'
+      ]
+    );
+
+    // Award points to the user for requesting/donating equipment
+    if (data.userId && data.userId !== 'anonymous') {
+      try {
+        await db.query(
+          `UPDATE users SET points = points + 20 WHERE id = ?`,
+          [data.userId]
+        );
+      } catch (err) {
+        console.warn("Failed to update user points for equipment:", err);
+      }
+    }
+
+    return { id, ...data };
+  } catch (error) {
+    console.error("Error in saveEquipmentRequest:", error);
+    throw error;
+  }
 }
 
 // NEW: Get All Equipment Requests
 export async function getAllEquipment() {
-  const [rows]: any = await db.query(`SELECT * FROM equipment_requests`);
+  const [rows]: any = await db.query(`SELECT * FROM equipment_requests ORDER BY id DESC`);
   return rows.map((r: any) => ({
     ...r,
     requirement: r.equipment_name,
-    // Add missing fields for frontend
-    address: 'N/A', 
-    phone: 'N/A',
-    name: 'Anonymous'
   }));
+}
+
+// -------------------------------
+// USER STATS
+// -------------------------------
+export async function getUserStats(userId: string) {
+  const [donations]: any = await db.query(
+    `SELECT COUNT(*) as count FROM blood_donations WHERE user_id = ?`,
+    [userId]
+  );
+  
+  const [campaigns]: any = await db.query(
+    `SELECT COUNT(*) as count FROM campaigns WHERE user_id = ?`,
+    [userId]
+  );
+
+  return {
+    donationCount: donations[0].count,
+    campaignCount: campaigns[0].count
+  };
+}
+
+// -------------------------------
+// LEADERBOARD
+// -------------------------------
+export async function getLeaderboard() {
+  const [rows]: any = await db.query(
+    `SELECT id, username, points FROM users ORDER BY points DESC LIMIT 10`
+  );
+  
+  // Also get some counts to make it more interesting
+  const leaderboard = await Promise.all(rows.map(async (u: any, idx: number) => {
+    const stats = await getUserStats(u.id);
+    return {
+      name: u.username,
+      contributions: u.points, // Points as contributions
+      rank: idx + 1,
+      type: stats.donationCount > stats.campaignCount ? 'blood' : 'funds' // Just a guess for UI
+    };
+  }));
+
+  return leaderboard;
 }
 
 // -------------------------------
@@ -132,7 +269,7 @@ export async function saveStory(data: StoryInput) {
   await db.query(
     `INSERT INTO stories (id, user_id, title, content, story_type, image_url)
      VALUES (?, ?, ?, ?, ?, ?)`,
-    [id, data.userId || 'anonymous', data.name, data.story, 'Personal', data.image || null]
+    [id, data.userId || null, data.name, data.story, 'Personal', data.image || null]
   );
 
   return { id, ...data };

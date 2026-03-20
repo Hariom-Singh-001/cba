@@ -61,7 +61,8 @@ export default function MedicalEquipment() {
         setRequests([...requests, newRequest]);
         setFormData({ name: '', phone: '', address: '', requirement: '' });
       } else {
-        alert("Failed to submit request.");
+        const errorData = await response.json();
+        alert(`Failed to submit request: ${errorData.message || 'Unknown error'}`);
       }
     } catch (error) {
       console.error("Error:", error);

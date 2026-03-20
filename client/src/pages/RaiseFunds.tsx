@@ -28,7 +28,8 @@ export default function RaiseFunds() {
   const [formData, setFormData] = useState({
     title: '',
     description: '',
-    amount: ''
+    amount: '',
+    gstNumber: ''
   });
 
   // 1. Fetch Campaigns on Page Load
@@ -76,21 +77,24 @@ export default function RaiseFunds() {
           description: formData.description,
           amount: amountValue,
           userId: user?.id,
+          gstNumber: formData.gstNumber
         }),
       });
 
       if (response.ok) {
         const newCampaign = await response.json();
         alert("Campaign created successfully!");
-        setFormData({ title: '', description: '', amount: '' }); // Reset form
+        setFormData({ title: '', description: '', amount: '', gstNumber: '' }); // Reset form
         
         // Add new campaign to list safely
         setCampaigns(prev => [...prev, newCampaign]); 
       } else {
-        alert("Failed to create campaign.");
+        const errorData = await response.json();
+        alert(`Failed to create campaign: ${errorData.message || 'Unknown error'}`);
       }
     } catch (error) {
       console.error("Error:", error);
+      alert("Network error.");
     }
   };
 
@@ -133,6 +137,17 @@ export default function RaiseFunds() {
                       required 
                       onChange={handleChange} 
                       value={formData.amount} 
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="gstNumber">GST Number (Optional)</Label>
+                    <Input 
+                      id="gstNumber" 
+                      name="gstNumber" 
+                      placeholder="Enter GST number for verification" 
+                      onChange={handleChange} 
+                      value={formData.gstNumber} 
                     />
                   </div>
 

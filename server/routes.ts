@@ -49,12 +49,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // --- 2. BLOOD DONATION ---
 
+  app.get("/api/donate", async (req: Request, res: Response) => {
+    try {
+      const donations = await storage.getAllDonations();
+      res.json(donations);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch donations" });
+    }
+  });
+
   app.post("/api/donate", async (req: Request, res: Response) => {
     try {
       const result = await storage.saveBloodDonation(req.body as BloodDonation);
       res.status(201).json(result);
-    } catch (error) {
-      res.status(500).json({ message: "Failed to submit donation request" });
+    } catch (error: any) {
+      console.error("Donation submission error:", error);
+      res.status(500).json({ message: "Failed to submit donation request: " + (error.message || "Unknown error") });
     }
   });
 
@@ -73,8 +83,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const campaign = await storage.saveFundCampaign(req.body as CampaignInput);
       res.status(201).json(campaign);
-    } catch (error) {
-      res.status(500).json({ message: "Failed to create campaign" });
+    } catch (error: any) {
+      console.error("Campaign submission error:", error);
+      res.status(500).json({ message: "Failed to create campaign: " + (error.message || "Unknown error") });
     }
   });
 
@@ -93,8 +104,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const request = await storage.saveEquipmentRequest(req.body as EquipmentRequestInput);
       res.status(201).json(request);
-    } catch (error) {
-      res.status(500).json({ message: "Failed to submit equipment request" });
+    } catch (error: any) {
+      console.error("Equipment submission error:", error);
+      res.status(500).json({ message: "Failed to submit equipment request: " + (error.message || "Unknown error") });
     }
   });
 
@@ -115,6 +127,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(201).json(story);
     } catch (error) {
       res.status(500).json({ message: "Failed to post story" });
+    }
+  });
+
+  // --- 6. STATS & LEADERBOARD ---
+
+  app.get("/api/user/stats/:userId", async (req: Request, res: Response) => {
+    try {
+      const stats = await storage.getUserStats(req.params.userId);
+      res.json(stats);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch user stats" });
+    }
+  });
+
+  app.get("/api/leaderboard", async (req: Request, res: Response) => {
+    try {
+      const leaderboard = await storage.getLeaderboard();
+      res.json(leaderboard);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch leaderboard" });
     }
   });
 
