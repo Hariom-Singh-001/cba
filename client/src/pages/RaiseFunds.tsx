@@ -1,0 +1,197 @@
+import { useState, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Progress } from '@/components/ui/progress';
+import Navbar from '@/components/Navbar';
+import Chatbot from '@/components/Chatbot';
+import LoginModal from '@/components/LoginModal';
+import { Users } from 'lucide-react';
+
+// FIX: Allow image to be string, null, or undefined to prevent TS errors
+interface Campaign {
+  id: number;
+  title: string;
+  description: string;
+  amount: number;
+  image?: string | null; 
+}
+
+export default function RaiseFunds() {
+  const [isLoginOpen, setIsLoginOpen] = useState(false);
+  const [campaigns, setCampaigns] = useState<Campaign[]>([]);
+  
+  // Form State
+  const [formData, setFormData] = useState({
+    title: '',
+    description: '',
+    amount: ''
+  });
+
+  // 1. Fetch Campaigns on Page Load
+  useEffect(() => {
+    fetch('/api/campaigns')
+      .then((res) => res.json())
+      .then((data) => {
+        // Ensure data is an array before setting it
+        if (Array.isArray(data)) {
+          setCampaigns(data);
+        } else {
+          console.error("API did not return an array", data);
+          setCampaigns([]);
+        }
+      })
+      .catch((err) => console.error("Failed to load campaigns:", err));
+  }, []);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  // 2. Handle Form Submission
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    // Safety check for amount
+    const amountValue = parseFloat(formData.amount);
+    if (isNaN(amountValue) || amountValue <= 0) {
+      alert("Please enter a valid amount");
+      return;
+    }
+
+    try {
+      const response = await fetch('/api/campaigns', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: formData.title,
+          description: formData.description,
+          amount: amountValue,
+        }),
+      });
+
+      if (response.ok) {
+        const newCampaign = await response.json();
+        alert("Campaign created successfully!");
+        setFormData({ title: '', description: '', amount: '' }); // Reset form
+        
+        // Add new campaign to list safely
+        setCampaigns(prev => [...prev, newCampaign]); 
+      } else {
+        alert("Failed to create campaign.");
+      }
+    } catch (error) {
+      console.error("Error:", error);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Navbar onLoginClick={() => setIsLoginOpen(true)} />
+      
+      <main className="pt-24 pb-16 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+            
+            {/* Left: Create Campaign Form */}
+            <div>
+              <h1 className="text-4xl font-bold mb-6">Start a Fundraiser</h1>
+              <p className="text-xl text-muted-foreground mb-8">
+                Help those in need by starting a medical fundraising campaign.
+              </p>
+
+              <Card className="p-6">
+                <form onSubmit={handleSubmit} className="space-y-6">
+                  <div className="space-y-2">
+                    <Label htmlFor="title">Campaign Title</Label>
+                    <Input 
+                      id="title" 
+                      name="title" 
+                      placeholder="e.g. Heart Surgery for John" 
+                      required 
+                      onChange={handleChange} 
+                      value={formData.title} 
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="amount">Goal Amount ($)</Label>
+                    <Input 
+                      id="amount" 
+                      name="amount" 
+                      type="number" 
+                      placeholder="5000" 
+                      required 
+                      onChange={handleChange} 
+                      value={formData.amount} 
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="description">Story / Description</Label>
+                    <Textarea 
+                      id="description" 
+                      name="description" 
+                      placeholder="Tell us why this fund is needed..." 
+                      className="h-32"
+                      required 
+                      onChange={handleChange} 
+                      value={formData.description} 
+                    />
+                  </div>
+
+                  <Button type="submit" className="w-full" size="lg">
+                    Create Campaign
+                  </Button>
+                </form>
+              </Card>
+            </div>
+
+            {/* Right: List of Campaigns */}
+            <div className="space-y-6">
+              <h2 className="text-2xl font-bold">Active Campaigns</h2>
+              
+              {campaigns.length === 0 ? (
+                <p className="text-muted-foreground">No active campaigns yet. Be the first to start one!</p>
+              ) : (
+                <div className="grid gap-6">
+                  {campaigns.map((campaign) => (
+                    <Card key={campaign.id} className="p-6 hover-elevate">
+                      <h3 className="text-xl font-semibold mb-2">{campaign.title}</h3>
+                      <p className="text-sm text-muted-foreground mb-4 line-clamp-2">
+                        {campaign.description}
+                      </p>
+                      
+                      <div className="space-y-3 mb-4">
+                        <div className="flex justify-between text-sm">
+                          <span className="text-muted-foreground">Raised: $0</span>
+                          <span className="font-semibold">Goal: ${campaign.amount}</span>
+                        </div>
+                        <Progress value={0} className="h-2" />
+                      </div>
+
+                      <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
+                        <Users className="h-4 w-4" />
+                        <span>Be the first supporter</span>
+                      </div>
+
+                      <Button className="w-full bg-secondary">
+                        Donate Now
+                      </Button>
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </div>
+
+          </div>
+        </div>
+      </main>
+
+      <Chatbot />
+      <LoginModal isOpen={isLoginOpen} onClose={() => setIsLoginOpen(false)} />
+    </div>
+  );
+}
