@@ -1,47 +1,110 @@
-import { 
-  type User, 
-  type InsertUser,
-  type BloodDonation,
-  type Campaign,
-  type EquipmentRequest,
-  type Story
-} from "@shared/schema";
-import { randomUUID } from "crypto";
+import { db } from "./db";
+import { hash } from "bcrypt"; 
 
-export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+import {
+  RegisterUser,
+  BloodDonation,
+  CampaignInput,
+  EquipmentRequestInput,
+  StoryInput
+} from "./types";
+
+// -------------------------------
+// USERS
+// -------------------------------
+export async function createUser(data: RegisterUser) {
+  const hashedPassword = await hash(data.password, 10);
+
+  const [rows]: any = await db.query(
+    `INSERT INTO users (username, email, password, phone, bloodType) 
+     VALUES (?, ?, ?, ?, ?)`,
+    [data.username, data.email, hashedPassword, data.phone || null, data.bloodType || null]
+  );
+
+  const { password, ...safeUser } = data;
+  return { id: rows.insertId, ...safeUser };
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-
-  constructor() {
-    this.users = new Map();
-  }
-
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
-  }
-
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
-  }
-
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { 
-      ...insertUser, 
-      id,
-      bloodType: insertUser.bloodType || null,
-      phone: insertUser.phone || null
-    };
-    this.users.set(id, user);
-    return user;
-  }
+export async function getUserByUsername(username: string) {
+  const [rows]: any = await db.query(
+    `SELECT * FROM users WHERE username = ?`,
+    [username]
+  );
+  return rows[0];
 }
 
-export const storage = new MemStorage();
+// -------------------------------
+// BLOOD DONATION FORM
+// -------------------------------
+export async function saveBloodDonation(data: BloodDonation) {
+  const [rows]: any = await db.query(
+    `INSERT INTO blood_donations (name, age, phone, bloodGroup, city)
+     VALUES (?, ?, ?, ?, ?)`,
+    [data.name, data.age, data.phone, data.bloodGroup, data.city]
+  );
+
+  return { id: rows.insertId, ...data };
+}
+
+// -------------------------------
+// RAISE FUND -> CAMPAIGNS
+// -------------------------------
+export async function saveFundCampaign(data: CampaignInput) {
+  const [rows]: any = await db.query(
+    `INSERT INTO campaigns (title, description, amount, image)
+     VALUES (?, ?, ?, ?)`,
+    [data.title, data.description, data.amount, data.image || null]
+  );
+
+  return { id: rows.insertId, ...data };
+}
+
+export async function getAllCampaigns() {
+  const [rows]: any = await db.query(`SELECT * FROM campaigns`);
+  return rows;
+}
+
+export async function getCampaignById(id: number) {
+  const [rows]: any = await db.query(
+    `SELECT * FROM campaigns WHERE id = ?`,
+    [id]
+  );
+  return rows[0];
+}
+
+// -------------------------------
+// MEDICAL EQUIPMENT REQUEST
+// -------------------------------
+export async function saveEquipmentRequest(data: EquipmentRequestInput) {
+  const [rows]: any = await db.query(
+    `INSERT INTO equipment_requests (name, requirement, phone, address)
+     VALUES (?, ?, ?, ?)`,
+    [data.name, data.requirement, data.phone, data.address]
+  );
+
+  return { id: rows.insertId, ...data };
+}
+
+// NEW: Get All Equipment Requests
+export async function getAllEquipment() {
+  const [rows]: any = await db.query(`SELECT * FROM equipment_requests`);
+  return rows;
+}
+
+// -------------------------------
+// SUCCESS STORIES
+// -------------------------------
+export async function saveStory(data: StoryInput) {
+  const [rows]: any = await db.query(
+    `INSERT INTO stories (name, story, image)
+     VALUES (?, ?, ?)`,
+    [data.name, data.story, data.image || null]
+  );
+
+  return { id: rows.insertId, ...data };
+}
+
+export async function getStories() {
+  const [rows]: any = await db.query(`SELECT * FROM stories`);
+  return rows;
+}

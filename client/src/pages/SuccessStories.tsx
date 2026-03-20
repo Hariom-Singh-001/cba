@@ -1,187 +1,154 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import Navbar from '@/components/Navbar';
 import Chatbot from '@/components/Chatbot';
 import LoginModal from '@/components/LoginModal';
-import StoryModal from '@/components/StoryModal';
-import { MessageSquare, Heart, Droplet, Stethoscope } from 'lucide-react';
-import medicalTeamImage from '@assets/generated_images/Medical_Team_Collaboration_5d5717d0.png';
+import { MessageSquare, Quote } from 'lucide-react';
+
+interface Story {
+  id: number;
+  name: string;
+  story: string;
+  image?: string;
+}
 
 export default function SuccessStories() {
   const [isLoginOpen, setIsLoginOpen] = useState(false);
-  const [isStoryModalOpen, setIsStoryModalOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState('all');
+  const [stories, setStories] = useState<Story[]>([]);
+  
+  // Form State
+  const [formData, setFormData] = useState({
+    name: '',
+    story: ''
+  });
 
-  const stories = [
-    {
-      id: 1,
-      title: 'A Second Chance at Life',
-      author: 'Michael Chen',
-      type: 'blood-donation',
-      excerpt: 'After a severe accident, I needed 8 units of blood. Thanks to generous donors through CBA, I\'m alive today and spending precious time with my family.',
-      date: '2 days ago',
-    },
-    {
-      id: 2,
-      title: 'Community Helped Fund My Surgery',
-      author: 'Sarah Johnson',
-      type: 'fundraising',
-      excerpt: 'The CBA community raised $45,000 for my heart surgery. I\'m forever grateful to every single person who contributed to my campaign.',
-      date: '1 week ago',
-    },
-    {
-      id: 3,
-      title: 'Oxygen Concentrator Saved My Mother',
-      author: 'David Patel',
-      type: 'equipment',
-      excerpt: 'During the pandemic, we desperately needed an oxygen concentrator. Someone donated one through CBA, and it saved my mother\'s life.',
-      date: '2 weeks ago',
-    },
-    {
-      id: 4,
-      title: 'From Recipient to Regular Donor',
-      author: 'Emma Williams',
-      type: 'blood-donation',
-      excerpt: 'I received blood donations during childbirth complications. Now I donate regularly to pay it forward and help others in need.',
-      date: '3 weeks ago',
-    },
-    {
-      id: 5,
-      title: 'Cancer Treatment Made Possible',
-      author: 'James Rodriguez',
-      type: 'fundraising',
-      excerpt: 'My cancer treatment was beyond our financial reach. The CBA community rallied together and made the impossible possible.',
-      date: '1 month ago',
-    },
-    {
-      id: 6,
-      title: 'Wheelchair Changed Everything',
-      author: 'Lisa Martinez',
-      type: 'equipment',
-      excerpt: 'After my accident, mobility was a challenge. A donated wheelchair through CBA gave me my independence back.',
-      date: '1 month ago',
-    },
-  ];
+  // 1. Fetch Stories on Load
+  useEffect(() => {
+    fetch('/api/stories')
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data)) {
+          setStories(data);
+        } else {
+          setStories([]);
+        }
+      })
+      .catch((err) => console.error("Failed to load stories:", err));
+  }, []);
 
-  const getStoryIcon = (type: string) => {
-    switch (type) {
-      case 'blood-donation':
-        return <Droplet className="h-4 w-4" />;
-      case 'fundraising':
-        return <Heart className="h-4 w-4" />;
-      case 'equipment':
-        return <Stethoscope className="h-4 w-4" />;
-      default:
-        return <MessageSquare className="h-4 w-4" />;
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  // 2. Submit New Story
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    try {
+      const response = await fetch('/api/stories', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      });
+
+      if (response.ok) {
+        alert("Your story has been shared!");
+        const newStory = await response.json();
+        setStories(prev => [...prev, newStory]); // Add to list instantly
+        setFormData({ name: '', story: '' }); // Reset form
+      } else {
+        alert("Failed to share story.");
+      }
+    } catch (error) {
+      console.error("Error:", error);
     }
   };
-
-  const getStoryBadge = (type: string) => {
-    const badges = {
-      'blood-donation': { label: 'Blood Donation', className: 'bg-primary' },
-      'fundraising': { label: 'Fundraising', className: 'bg-secondary' },
-      'equipment': { label: 'Equipment', className: 'bg-accent' },
-    };
-    return badges[type as keyof typeof badges] || { label: 'Story', className: 'bg-muted' };
-  };
-
-  const filteredStories = activeTab === 'all' 
-    ? stories 
-    : stories.filter(story => story.type === activeTab);
 
   return (
     <div className="min-h-screen bg-background">
       <Navbar onLoginClick={() => setIsLoginOpen(true)} />
       
       <main className="pt-24 pb-16 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="relative h-80 rounded-lg overflow-hidden mb-12">
-            <img
-              src={medicalTeamImage}
-              alt="Success Stories"
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-background/90 to-background/50 flex items-center">
-              <div className="max-w-2xl px-8">
-                <MessageSquare className="h-16 w-16 mb-4 text-primary" />
-                <h1 className="text-4xl sm:text-5xl font-bold mb-4">Success Stories</h1>
-                <p className="text-xl text-foreground/90 mb-6">
-                  Real stories from real people whose lives were changed by the CBA community
-                </p>
-                <Button
-                  size="lg"
-                  onClick={() => setIsStoryModalOpen(true)}
-                  className="bg-primary text-primary-foreground"
-                  data-testid="button-share-story"
-                >
-                  Share Your Story
-                </Button>
+        <div className="max-w-4xl mx-auto">
+          
+          <div className="text-center mb-12">
+            <h1 className="text-4xl font-bold mb-4">Real Stories, Real Impact</h1>
+            <p className="text-xl text-muted-foreground">
+              Read how our community is changing lives, one act of kindness at a time.
+            </p>
+          </div>
+
+          {/* Share Your Story Form */}
+          <Card className="p-8 mb-16 border-primary/20 bg-primary/5">
+            <div className="flex items-center gap-3 mb-6">
+              <MessageSquare className="h-6 w-6 text-primary" />
+              <h2 className="text-2xl font-bold">Share Your Experience</h2>
+            </div>
+            
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <Label htmlFor="name">Your Name</Label>
+                <Input 
+                  id="name" 
+                  name="name" 
+                  placeholder="John D." 
+                  required 
+                  value={formData.name}
+                  onChange={handleChange}
+                  className="bg-background"
+                />
               </div>
-            </div>
+              
+              <div>
+                <Label htmlFor="story">Your Story</Label>
+                <Textarea 
+                  id="story" 
+                  name="story" 
+                  placeholder="How did blood donation or this platform help you?" 
+                  required 
+                  value={formData.story}
+                  onChange={handleChange}
+                  className="bg-background h-32"
+                />
+              </div>
+
+              <Button type="submit" size="lg">Publish Story</Button>
+            </form>
+          </Card>
+
+          {/* Stories List */}
+          <div className="space-y-8">
+            <h3 className="text-2xl font-bold border-b pb-4">Latest Stories</h3>
+            
+            {stories.length === 0 ? (
+              <p className="text-muted-foreground text-center py-8">No stories yet. Be the first to share yours!</p>
+            ) : (
+              <div className="grid gap-6">
+                {stories.map((story) => (
+                  <Card key={story.id} className="p-6">
+                    <Quote className="h-8 w-8 text-primary/20 mb-4" />
+                    <p className="text-lg mb-4 italic text-foreground/80">"{story.story}"</p>
+                    <div className="flex items-center gap-2">
+                      <div className="h-8 w-8 rounded-full bg-secondary/20 flex items-center justify-center text-xs font-bold">
+                        {story.name.charAt(0)}
+                      </div>
+                      <span className="font-semibold">{story.name}</span>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            )}
           </div>
 
-          <Tabs value={activeTab} onValueChange={setActiveTab} className="mb-8">
-            <TabsList className="grid w-full grid-cols-4 max-w-2xl mx-auto">
-              <TabsTrigger value="all" data-testid="tab-all-stories">All Stories</TabsTrigger>
-              <TabsTrigger value="blood-donation" data-testid="tab-blood-donation">Blood Donation</TabsTrigger>
-              <TabsTrigger value="fundraising" data-testid="tab-fundraising">Fundraising</TabsTrigger>
-              <TabsTrigger value="equipment" data-testid="tab-equipment">Equipment</TabsTrigger>
-            </TabsList>
-          </Tabs>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredStories.map((story) => {
-              const badge = getStoryBadge(story.type);
-              return (
-                <Card key={story.id} className="p-6 hover-elevate flex flex-col">
-                  <div className="flex items-start justify-between mb-3">
-                    <Badge className={badge.className} data-testid={`badge-${story.id}`}>
-                      <span className="flex items-center gap-1">
-                        {getStoryIcon(story.type)}
-                        {badge.label}
-                      </span>
-                    </Badge>
-                    <span className="text-xs text-muted-foreground">{story.date}</span>
-                  </div>
-                  
-                  <h3 className="text-xl font-semibold mb-2">{story.title}</h3>
-                  <p className="text-sm text-muted-foreground mb-3">By {story.author}</p>
-                  <p className="text-muted-foreground mb-4 flex-grow">{story.excerpt}</p>
-                  
-                  <Button
-                    variant="outline"
-                    className="w-full"
-                    data-testid={`button-read-more-${story.id}`}
-                  >
-                    Read Full Story
-                  </Button>
-                </Card>
-              );
-            })}
-          </div>
-
-          {filteredStories.length === 0 && (
-            <div className="text-center py-16">
-              <MessageSquare className="h-16 w-16 mx-auto mb-4 text-muted-foreground" />
-              <h3 className="text-2xl font-semibold mb-2">No stories yet</h3>
-              <p className="text-muted-foreground mb-6">Be the first to share your story!</p>
-              <Button
-                onClick={() => setIsStoryModalOpen(true)}
-                className="bg-primary"
-              >
-                Share Your Story
-              </Button>
-            </div>
-          )}
         </div>
       </main>
 
       <Chatbot />
       <LoginModal isOpen={isLoginOpen} onClose={() => setIsLoginOpen(false)} />
-      <StoryModal isOpen={isStoryModalOpen} onClose={() => setIsStoryModalOpen(false)} />
     </div>
   );
 }

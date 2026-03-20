@@ -1,15 +1,110 @@
-import type { Express } from "express";
+import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
-import { storage } from "./storage";
+import * as storage from "./storage";
+import { compare } from "bcrypt";
+import { RegisterUser, LoginUser, BloodDonation, CampaignInput, EquipmentRequestInput, StoryInput } from "./types";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
 
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+  // --- 1. USER AUTHENTICATION ---
+  
+  app.post("/api/register", async (req: Request, res: Response) => {
+    try {
+      const existingUser = await storage.getUserByUsername(req.body.username);
+      if (existingUser) {
+        return res.status(400).json({ message: "Username already exists" });
+      }
+      const user = await storage.createUser(req.body as RegisterUser);
+      res.status(201).json(user);
+    } catch (error) {
+      res.status(500).json({ message: "Error registering user" });
+    }
+  });
+
+  app.post("/api/login", async (req: Request, res: Response) => {
+    try {
+      const user = await storage.getUserByUsername(req.body.username);
+      if (!user || !(await compare(req.body.password, user.password))) {
+        return res.status(401).json({ message: "Invalid username or password" });
+      }
+      const { password, ...userInfo } = user;
+      res.json({ message: "Login successful", user: userInfo });
+    } catch (error) {
+      res.status(500).json({ message: "Login failed" });
+    }
+  });
+
+  // --- 2. BLOOD DONATION ---
+
+  app.post("/api/donate", async (req: Request, res: Response) => {
+    try {
+      const result = await storage.saveBloodDonation(req.body as BloodDonation);
+      res.status(201).json(result);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to submit donation request" });
+    }
+  });
+
+  // --- 3. CAMPAIGNS ---
+
+  app.get("/api/campaigns", async (req: Request, res: Response) => {
+    try {
+      const campaigns = await storage.getAllCampaigns();
+      res.json(campaigns);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch campaigns" });
+    }
+  });
+
+  app.post("/api/campaigns", async (req: Request, res: Response) => {
+    try {
+      const campaign = await storage.saveFundCampaign(req.body as CampaignInput);
+      res.status(201).json(campaign);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to create campaign" });
+    }
+  });
+
+  // --- 4. MEDICAL EQUIPMENT ---
+
+  app.get("/api/equipment", async (req: Request, res: Response) => {
+    try {
+      const equipment = await storage.getAllEquipment();
+      res.json(equipment);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch equipment requests" });
+    }
+  });
+
+  app.post("/api/equipment", async (req: Request, res: Response) => {
+    try {
+      const request = await storage.saveEquipmentRequest(req.body as EquipmentRequestInput);
+      res.status(201).json(request);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to submit equipment request" });
+    }
+  });
+
+  // --- 5. STORIES ---
+
+  app.get("/api/stories", async (req: Request, res: Response) => {
+    try {
+      const stories = await storage.getStories();
+      res.json(stories);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch stories" });
+    }
+  });
+
+  app.post("/api/stories", async (req: Request, res: Response) => {
+    try {
+      const story = await storage.saveStory(req.body as StoryInput);
+      res.status(201).json(story);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to post story" });
+    }
+  });
 
   const httpServer = createServer(app);
-
   return httpServer;
 }
