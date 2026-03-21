@@ -19,6 +19,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // --- 1. USER AUTHENTICATION ---
   
+  app.get("/api/user", async (req: Request, res: Response) => {
+    // If we had sessions, we'd check req.session.userId here.
+    // For now, since we aren't using a real session store yet, 
+    // let's at least return a 401 so the frontend knows no one is logged in.
+    res.status(401).json({ message: "Not logged in" });
+  });
+
   app.post("/api/register", async (req: Request, res: Response) => {
     try {
       const existingUser = await storage.getUserByUsername(req.body.username);
@@ -40,7 +47,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: "Invalid username or password" });
       }
       const { password, ...userInfo } = user;
-      res.json({ message: "Login successful", user: userInfo });
+      // Return user directly to match frontend AuthContext logic
+      res.json(userInfo);
     } catch (error) {
       console.error("Login error:", error);
       res.status(500).json({ message: "Login failed" });

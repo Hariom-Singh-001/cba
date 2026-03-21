@@ -30,7 +30,7 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess }: LoginMod
     try {
       await login({ username, password });
       toast({ title: "Welcome back!", description: "Login successful" });
-      if (onLoginSuccess) onLoginSuccess({ username });
+      if (onLoginSuccess) onLoginSuccess(); // Use the global user from context
     } catch (err: any) {
       console.error(err);
       toast({ title: "Login Failed", description: err.message, variant: "destructive" });

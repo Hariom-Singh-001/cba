@@ -34,9 +34,14 @@ export async function getUserByUsername(username: string) {
   );
   const user = rows[0];
   if (user) {
-    // Map database snake_case to camelCase if needed, but safeUser just returns data
+    // Return the user object with both snake_case (for DB) and camelCase (for consistency)
     return {
       ...user,
+      id: user.id,
+      username: user.username,
+      email: user.email,
+      phone: user.phone,
+      points: user.points || 0,
       fullName: user.full_name,
       bloodType: user.blood_type
     };

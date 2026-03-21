@@ -54,15 +54,18 @@ export default function Navbar({ onLoginClick, user, onLogout }: NavbarProps) {
 
           <div className="hidden md:flex items-center gap-4">
             {user ? (
-              <Link href="/profile">
-                <Button 
-                  variant="outline"
-                  className="gap-2 border-primary/20 text-primary hover:bg-primary/10"
-                >
-                  <User className="h-4 w-4" />
-                  My Account
-                </Button>
-              </Link>
+              <div className="flex items-center gap-4">
+                <span className="text-sm font-medium text-foreground/80">Welcome, {user.username}</span>
+                <Link href="/profile">
+                  <Button 
+                    variant="outline"
+                    className="gap-2 border-primary/20 text-primary hover:bg-primary/10"
+                  >
+                    <User className="h-4 w-4" />
+                    My Account
+                  </Button>
+                </Link>
+              </div>
             ) : (
               <Button 
                 onClick={onLoginClick}
