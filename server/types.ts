@@ -28,7 +28,6 @@ export interface CampaignInput {
   title: string;
   description: string;
   amount: number;  
-  image?: string;  // URL or base64
   gstNumber?: string;
 }
 

@@ -16,7 +16,7 @@ interface Campaign {
   title: string;
   description: string;
   amount: number;
-  image?: string | null; 
+  //image?: string | null; 
 }
 
 export default function RaiseFunds() {

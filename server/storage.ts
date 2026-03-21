@@ -112,8 +112,8 @@ export async function saveFundCampaign(data: CampaignInput) {
     console.log("Saving campaign with ID:", id, "Data size:", JSON.stringify(data).length);
     
     await db.query(
-      `INSERT INTO campaigns (id, user_id, title, description, goal_amount, current_amount, category, status, gst_number, image)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO campaigns (id, user_id, title, description, goal_amount, current_amount, category, status, gst_number)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         id, 
         data.userId || null, 
@@ -123,8 +123,7 @@ export async function saveFundCampaign(data: CampaignInput) {
         0, 
         'Medical', 
         'Active',
-        data.gstNumber || null,
-        data.image || null
+        data.gstNumber || null
       ]
     );
 
